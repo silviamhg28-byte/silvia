@@ -1,0 +1,3289 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Farmacia Al Cielo - Gestión de Botica</title>
+  <link rel="stylesheet" href="css/styles.css" />
+  <!-- Iconos SVG inline via CSS, sin dependencias externas -->
+<style>
+/* =====================================================
+   Farmacia Al Cielo - Hoja de Estilos Principal
+   Paleta: azul salud, verde farmacia, blanco limpio
+   ===================================================== */
+
+/* ---- RESET & BASE ---- */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+:root {
+  /* Paleta principal */
+  --primary:       #1a73e8;
+  --primary-dark:  #1557b0;
+  --primary-light: #e8f0fe;
+  --secondary:     #00897b;
+  --secondary-dark:#00695c;
+  --accent:        #43a047;
+
+  /* Semáforo */
+  --danger:        #e53935;
+  --danger-light:  #ffebee;
+  --warning:       #fb8c00;
+  --warning-light: #fff3e0;
+  --success:       #2e7d32;
+  --success-light: #e8f5e9;
+  --info:          #0288d1;
+  --info-light:    #e1f5fe;
+
+  /* Neutros */
+  --white:         #ffffff;
+  --bg:            #f4f6fb;
+  --surface:       #ffffff;
+  --border:        #dde3ec;
+  --text:          #1e293b;
+  --text-secondary:#64748b;
+  --text-muted:    #94a3b8;
+
+  /* Sidebar */
+  --sidebar-w:     260px;
+  --sidebar-bg:    #0d2137;
+  --sidebar-text:  #cfd8e3;
+  --sidebar-hover: #1a3a57;
+  --sidebar-active:#1a73e8;
+
+  /* Misc */
+  --radius:        10px;
+  --radius-sm:     6px;
+  --shadow:        0 2px 12px rgba(0,0,0,0.08);
+  --shadow-md:     0 4px 24px rgba(0,0,0,0.12);
+  --transition:    0.2s ease;
+  --topbar-h:      64px;
+}
+
+html { font-size: 14px; }
+
+body {
+  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  display: flex;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+a { text-decoration: none; color: inherit; }
+ul { list-style: none; }
+input, select, textarea, button { font-family: inherit; font-size: inherit; }
+button { cursor: pointer; border: none; background: none; }
+
+/* =====================================================
+   SIDEBAR
+   ===================================================== */
+.sidebar {
+  position: fixed;
+  left: 0; top: 0; bottom: 0;
+  width: var(--sidebar-w);
+  background: var(--sidebar-bg);
+  color: var(--sidebar-text);
+  display: flex;
+  flex-direction: column;
+  z-index: 200;
+  transition: transform var(--transition);
+}
+
+.sidebar-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20px 16px 16px;
+  border-bottom: 1px solid rgba(255,255,255,0.07);
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.logo-icon { font-size: 28px; }
+
+.logo-text {
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: #fff;
+  letter-spacing: 0.5px;
+}
+
+.sidebar-toggle {
+  color: var(--sidebar-text);
+  font-size: 18px;
+  display: none;
+  padding: 4px 8px;
+  border-radius: var(--radius-sm);
+  transition: background var(--transition);
+}
+.sidebar-toggle:hover { background: rgba(255,255,255,0.1); }
+
+/* Navegación */
+.sidebar-nav { flex: 1; padding: 12px 0; overflow-y: auto; }
+
+.sidebar-nav ul { display: flex; flex-direction: column; gap: 2px; }
+
+.nav-link {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 20px;
+  border-radius: var(--radius-sm);
+  margin: 0 8px;
+  color: var(--sidebar-text);
+  font-size: 0.93rem;
+  font-weight: 500;
+  transition: background var(--transition), color var(--transition);
+}
+.nav-link:hover { background: var(--sidebar-hover); color: #fff; }
+.nav-link.active {
+  background: var(--sidebar-active);
+  color: #fff;
+  box-shadow: 0 2px 8px rgba(26,115,232,0.4);
+}
+
+.nav-icon { font-size: 18px; flex-shrink: 0; }
+
+.sidebar-footer {
+  padding: 12px 20px;
+  border-top: 1px solid rgba(255,255,255,0.07);
+  font-size: 0.78rem;
+  color: rgba(255,255,255,0.3);
+  text-align: center;
+}
+
+/* =====================================================
+   OVERLAY MÓVIL
+   ===================================================== */
+.overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.5);
+  z-index: 150;
+}
+.overlay.visible { display: block; }
+
+/* =====================================================
+   MAIN CONTENT
+   ===================================================== */
+.main-content {
+  margin-left: var(--sidebar-w);
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  transition: margin var(--transition);
+}
+
+/* ---- TOPBAR ---- */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  height: var(--topbar-h);
+  background: var(--white);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  padding: 0 24px;
+  gap: 16px;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+}
+
+.menu-btn {
+  font-size: 22px;
+  color: var(--text-secondary);
+  display: none;
+  padding: 4px 8px;
+  border-radius: var(--radius-sm);
+  transition: background var(--transition);
+}
+.menu-btn:hover { background: var(--bg); }
+
+.topbar-title {
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--text);
+  flex: 1;
+}
+
+.topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.topbar-date {
+  font-size: 0.82rem;
+  color: var(--text-secondary);
+}
+
+.user-badge {
+  background: var(--primary);
+  color: #fff;
+  border-radius: 20px;
+  padding: 4px 14px;
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+/* =====================================================
+   SECCIONES
+   ===================================================== */
+.section {
+  display: none;
+  padding: 24px;
+  animation: fadeIn 0.25s ease;
+}
+.section.active { display: block; }
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.section-header { margin-bottom: 20px; }
+.section-header h2 { font-size: 1.5rem; font-weight: 700; color: var(--text); }
+.section-header p  { color: var(--text-secondary); margin-top: 2px; font-size: 0.9rem; }
+
+/* =====================================================
+   CARDS
+   ===================================================== */
+.card {
+  background: var(--white);
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow);
+  padding: 20px;
+  margin-bottom: 20px;
+}
+
+.card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 18px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--border);
+}
+.card-header h3 { font-size: 1rem; font-weight: 700; }
+
+/* =====================================================
+   DASHBOARD - KPI CARDS
+   ===================================================== */
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.kpi-card {
+  background: var(--white);
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  padding: 20px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  box-shadow: var(--shadow);
+  transition: transform var(--transition), box-shadow var(--transition);
+}
+.kpi-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); }
+
+.kpi-icon { font-size: 2.2rem; flex-shrink: 0; }
+
+.kpi-data { display: flex; flex-direction: column; }
+.kpi-value { font-size: 1.6rem; font-weight: 800; line-height: 1.1; }
+.kpi-label { font-size: 0.8rem; color: var(--text-secondary); margin-top: 2px; }
+
+/* Colores KPI */
+.kpi-blue   { border-left: 4px solid var(--primary); }
+.kpi-blue   .kpi-value { color: var(--primary); }
+.kpi-red    { border-left: 4px solid var(--danger); }
+.kpi-red    .kpi-value { color: var(--danger); }
+.kpi-orange { border-left: 4px solid var(--warning); }
+.kpi-orange .kpi-value { color: var(--warning); }
+.kpi-yellow { border-left: 4px solid #f59e0b; }
+.kpi-yellow .kpi-value { color: #f59e0b; }
+.kpi-green  { border-left: 4px solid var(--accent); }
+.kpi-green  .kpi-value { color: var(--accent); }
+.kpi-teal   { border-left: 4px solid var(--secondary); }
+.kpi-teal   .kpi-value { color: var(--secondary); }
+
+/* ---- Alertas Dashboard ---- */
+.dashboard-alerts {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+.alert-panel {
+  background: var(--white);
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow);
+  padding: 16px;
+}
+.alert-panel h3 { font-size: 0.95rem; font-weight: 700; margin-bottom: 12px; color: var(--text); }
+
+.alert-list { display: flex; flex-direction: column; gap: 6px; max-height: 200px; overflow-y: auto; }
+
+.alert-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 10px;
+  border-radius: var(--radius-sm);
+  font-size: 0.85rem;
+}
+.alert-item.alerta-stock { background: var(--warning-light); border-left: 3px solid var(--warning); }
+.alert-item.alerta-vencer { background: var(--danger-light); border-left: 3px solid var(--danger); }
+.alert-item .nombre { font-weight: 600; color: var(--text); }
+.alert-item .detalle { color: var(--text-secondary); font-size: 0.78rem; }
+.alert-empty { color: var(--text-muted); font-size: 0.85rem; text-align: center; padding: 16px 0; }
+
+/* =====================================================
+   FORMULARIO PRODUCTOS
+   ===================================================== */
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 14px;
+  margin-bottom: 14px;
+}
+
+.form-grid-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  margin-bottom: 14px;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.form-group.full-width { grid-column: 1 / -1; }
+
+label {
+  font-size: 0.83rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+}
+
+.req { color: var(--danger); }
+
+input[type="text"],
+input[type="number"],
+input[type="date"],
+select,
+textarea {
+  width: 100%;
+  padding: 9px 12px;
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--white);
+  color: var(--text);
+  transition: border-color var(--transition), box-shadow var(--transition);
+  outline: none;
+}
+input:focus, select:focus, textarea:focus {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(26,115,232,0.15);
+}
+input[readonly] { background: var(--bg); color: var(--text-muted); }
+textarea { resize: vertical; }
+
+.error-msg {
+  font-size: 0.78rem;
+  color: var(--danger);
+  min-height: 14px;
+}
+
+.form-actions {
+  display: flex;
+  gap: 10px;
+  padding-top: 4px;
+}
+
+/* =====================================================
+   BOTONES
+   ===================================================== */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 9px 18px;
+  border-radius: var(--radius-sm);
+  font-weight: 600;
+  font-size: 0.88rem;
+  transition: all var(--transition);
+  white-space: nowrap;
+}
+.btn:hover { opacity: 0.88; transform: translateY(-1px); }
+.btn:active { transform: translateY(0); }
+
+.btn-primary  { background: var(--primary);   color: #fff; }
+.btn-secondary{ background: var(--bg);        color: var(--text-secondary); border: 1.5px solid var(--border); }
+.btn-danger   { background: var(--danger);    color: #fff; }
+.btn-success  { background: var(--accent);    color: #fff; }
+.btn-warning  { background: var(--warning);   color: #fff; }
+.btn-sm       { padding: 6px 12px; font-size: 0.82rem; }
+.btn-block    { width: 100%; justify-content: center; margin-top: 10px; padding: 12px; font-size: 1rem; }
+
+/* =====================================================
+   TABLA INVENTARIO
+   ===================================================== */
+.table-controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+
+.search-box {
+  position: relative;
+  flex: 1;
+  min-width: 200px;
+}
+.search-box .search-icon {
+  position: absolute;
+  left: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 15px;
+  pointer-events: none;
+}
+.search-box input {
+  padding-left: 34px;
+  width: 100%;
+}
+
+.table-filters {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.table-filters select,
+.table-filters input[type="date"] { width: auto; min-width: 160px; }
+
+.leyenda {
+  display: flex;
+  gap: 16px;
+  margin-bottom: 12px;
+  flex-wrap: wrap;
+}
+.leyenda-item { display: flex; align-items: center; gap: 5px; font-size: 0.8rem; color: var(--text-secondary); }
+
+.dot {
+  width: 10px; height: 10px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.dot-red    { background: var(--danger); }
+.dot-orange { background: var(--warning); }
+.dot-yellow { background: #f59e0b; }
+
+.table-wrapper { overflow-x: auto; border-radius: var(--radius-sm); border: 1px solid var(--border); }
+
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.85rem;
+}
+.data-table th {
+  background: #f8faff;
+  padding: 11px 14px;
+  text-align: left;
+  font-weight: 700;
+  color: var(--text-secondary);
+  border-bottom: 2px solid var(--border);
+  white-space: nowrap;
+  user-select: none;
+}
+.data-table th.sortable { cursor: pointer; }
+.data-table th.sortable:hover { background: var(--primary-light); color: var(--primary); }
+.data-table th.sort-asc  .sort-icon::after { content: ' ↑'; }
+.data-table th.sort-desc .sort-icon::after { content: ' ↓'; }
+
+.data-table td {
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--border);
+  vertical-align: middle;
+}
+.data-table tr:last-child td { border-bottom: none; }
+.data-table tr:hover td { background: #f8faff; }
+
+/* Colores filas de alerta */
+.row-vencido  td:first-child { border-left: 3px solid var(--danger); }
+.row-vencido  { background: var(--danger-light) !important; }
+.row-pv-vencer td:first-child { border-left: 3px solid var(--warning); }
+.row-pv-vencer { background: var(--warning-light) !important; }
+.row-stock-bajo td:first-child { border-left: 3px solid #f59e0b; }
+.row-stock-bajo { background: #fffbeb !important; }
+
+/* Badges de estado */
+.badge {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 20px;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+.badge-success { background: var(--success-light); color: var(--success); }
+.badge-danger  { background: var(--danger-light);  color: var(--danger); }
+.badge-warning { background: var(--warning-light); color: var(--warning); }
+
+/* Acciones tabla */
+.action-btns { display: flex; gap: 6px; }
+.btn-icon {
+  padding: 5px 8px;
+  border-radius: var(--radius-sm);
+  font-size: 14px;
+  transition: all var(--transition);
+}
+.btn-icon-edit   { background: var(--info-light);    color: var(--info); }
+.btn-icon-delete { background: var(--danger-light);  color: var(--danger); }
+.btn-icon-edit:hover   { background: var(--info);    color: #fff; }
+.btn-icon-delete:hover { background: var(--danger);  color: #fff; }
+
+/* ---- Paginación ---- */
+.pagination-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+  font-size: 0.83rem;
+  color: var(--text-secondary);
+}
+
+.pagination-btns { display: flex; gap: 4px; flex-wrap: wrap; }
+
+.page-btn {
+  padding: 5px 10px;
+  border-radius: var(--radius-sm);
+  border: 1.5px solid var(--border);
+  background: var(--white);
+  color: var(--text);
+  font-size: 0.82rem;
+  font-weight: 600;
+  transition: all var(--transition);
+}
+.page-btn:hover   { border-color: var(--primary); color: var(--primary); }
+.page-btn.active  { background: var(--primary); color: #fff; border-color: var(--primary); }
+.page-btn:disabled{ opacity: 0.4; cursor: not-allowed; }
+
+/* =====================================================
+   MÓDULO DE VENTAS
+   ===================================================== */
+.ventas-layout {
+  display: grid;
+  grid-template-columns: 1fr 1.1fr;
+  gap: 16px;
+  margin-bottom: 0;
+}
+
+.ventas-panel-izq { margin-bottom: 0; max-height: 620px; overflow: hidden; display: flex; flex-direction: column; }
+.ventas-panel-der { margin-bottom: 0; max-height: 620px; overflow: hidden; display: flex; flex-direction: column; }
+
+.productos-venta-list {
+  flex: 1;
+  overflow-y: auto;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  padding: 4px 0;
+  align-content: start;
+}
+
+.prod-venta-card {
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 10px;
+  cursor: pointer;
+  transition: all var(--transition);
+  background: var(--white);
+}
+.prod-venta-card:hover { border-color: var(--primary); background: var(--primary-light); }
+.prod-venta-card.agotado { opacity: 0.45; cursor: not-allowed; }
+.prod-venta-card .pvc-nombre { font-weight: 700; font-size: 0.83rem; margin-bottom: 3px; line-height: 1.2; }
+.prod-venta-card .pvc-detalle { font-size: 0.75rem; color: var(--text-secondary); }
+.prod-venta-card .pvc-precio { font-size: 0.9rem; font-weight: 800; color: var(--primary); margin-top: 4px; }
+.prod-venta-card .pvc-stock { font-size: 0.72rem; color: var(--text-muted); }
+
+/* Carrito */
+.carrito-items {
+  flex: 1;
+  overflow-y: auto;
+  padding: 4px 0;
+}
+
+.carrito-vacio {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 180px;
+  color: var(--text-muted);
+  gap: 6px;
+}
+.carrito-vacio span { font-size: 2.5rem; }
+.carrito-vacio p { font-weight: 600; }
+.carrito-vacio small { font-size: 0.8rem; text-align: center; }
+
+.carrito-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-sm);
+  margin-bottom: 6px;
+  background: var(--white);
+}
+.ci-nombre { flex: 1; font-weight: 600; font-size: 0.85rem; }
+.ci-precio { font-size: 0.8rem; color: var(--text-secondary); }
+
+.ci-qty {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.ci-qty-btn {
+  width: 24px; height: 24px;
+  border-radius: 4px;
+  border: 1.5px solid var(--border);
+  background: var(--bg);
+  font-weight: 700;
+  font-size: 14px;
+  display: flex; align-items: center; justify-content: center;
+  transition: all var(--transition);
+}
+.ci-qty-btn:hover { background: var(--primary); color: #fff; border-color: var(--primary); }
+.ci-qty-val { min-width: 28px; text-align: center; font-weight: 700; font-size: 0.9rem; }
+
+.ci-subtotal { font-weight: 700; font-size: 0.9rem; color: var(--primary); min-width: 64px; text-align: right; }
+.ci-remove { color: var(--danger); font-size: 16px; padding: 2px 4px; border-radius: 4px; transition: background var(--transition); }
+.ci-remove:hover { background: var(--danger-light); }
+
+/* Totales */
+.totales-box {
+  border-top: 1.5px solid var(--border);
+  padding-top: 12px;
+  margin-top: 8px;
+}
+.total-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 4px 0;
+  font-size: 0.88rem;
+  color: var(--text-secondary);
+}
+.total-final {
+  font-size: 1.2rem;
+  font-weight: 800;
+  color: var(--text);
+  padding: 8px 0 4px;
+  border-top: 2px solid var(--border);
+  margin-top: 4px;
+}
+
+.mb-1 { margin-bottom: 10px; }
+.mt-2 { margin-top: 16px; }
+
+/* =====================================================
+   REPORTES
+   ===================================================== */
+.reportes-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 16px;
+  margin-bottom: 0;
+}
+
+.reporte-card {
+  background: var(--white);
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow);
+  padding: 24px 20px;
+  text-align: center;
+  transition: transform var(--transition), box-shadow var(--transition);
+}
+.reporte-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-md); }
+.reporte-icon { font-size: 2.6rem; margin-bottom: 10px; }
+.reporte-card h3 { font-size: 0.98rem; font-weight: 700; margin-bottom: 6px; }
+.reporte-card p  { font-size: 0.82rem; color: var(--text-secondary); margin-bottom: 14px; }
+
+/* Vista previa reporte */
+#reporteContenido table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+#reporteContenido th,
+#reporteContenido td { padding: 8px 12px; border: 1px solid var(--border); text-align: left; }
+#reporteContenido th { background: #f8faff; font-weight: 700; color: var(--text-secondary); }
+#reporteContenido .reporte-header { margin-bottom: 16px; }
+#reporteContenido .reporte-header h2 { font-size: 1.2rem; color: var(--primary); }
+#reporteContenido .reporte-header p { font-size: 0.82rem; color: var(--text-secondary); }
+
+/* =====================================================
+   MODALES
+   ===================================================== */
+.modal-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.5);
+  z-index: 300;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  animation: fadeIn 0.2s ease;
+}
+
+/* Solo cuando el JS lo activa explícitamente */
+.modal-overlay.modal-visible {
+  display: flex;
+}
+
+.modal {
+  background: var(--white);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-md);
+  width: 100%;
+  max-height: 90vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.modal-sm { max-width: 400px; }
+.modal-lg { max-width: 680px; }
+
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--border);
+}
+.modal-header h3 { font-size: 1rem; font-weight: 700; }
+
+.modal-close {
+  font-size: 18px;
+  color: var(--text-muted);
+  padding: 4px 8px;
+  border-radius: var(--radius-sm);
+  transition: all var(--transition);
+}
+.modal-close:hover { background: var(--danger-light); color: var(--danger); }
+
+.modal-body {
+  padding: 20px;
+  overflow-y: auto;
+  flex: 1;
+}
+
+.modal-footer {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+  padding: 14px 20px;
+  border-top: 1px solid var(--border);
+  background: var(--bg);
+}
+
+/* Comprobante */
+.comprobante {
+  font-family: 'Courier New', monospace;
+  font-size: 0.85rem;
+  max-width: 380px;
+  margin: 0 auto;
+  border: 1px dashed var(--border);
+  padding: 16px;
+  border-radius: var(--radius-sm);
+}
+.comprobante-header { text-align: center; margin-bottom: 12px; }
+.comprobante-header h2 { font-size: 1rem; color: var(--primary); }
+.comprobante-header p { font-size: 0.78rem; color: var(--text-secondary); }
+.comprobante-linea { border-top: 1px dashed var(--border); margin: 8px 0; }
+.comprobante-item { display: flex; justify-content: space-between; margin-bottom: 4px; }
+.comprobante-totales { font-weight: 700; }
+.comprobante-footer { text-align: center; margin-top: 12px; font-size: 0.75rem; color: var(--text-muted); }
+
+/* =====================================================
+   TOAST NOTIFICACIONES
+   ===================================================== */
+.toast-container {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  z-index: 400;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  pointer-events: none;
+}
+
+.toast {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 16px;
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-md);
+  font-size: 0.88rem;
+  font-weight: 500;
+  color: #fff;
+  min-width: 240px;
+  max-width: 340px;
+  pointer-events: all;
+  animation: slideUp 0.3s ease, fadeOut 0.5s ease 2.5s forwards;
+}
+.toast-success { background: var(--success); }
+.toast-error   { background: var(--danger);  }
+.toast-warning { background: var(--warning); }
+.toast-info    { background: var(--info);    }
+
+@keyframes slideUp {
+  from { transform: translateY(20px); opacity: 0; }
+  to   { transform: translateY(0);    opacity: 1; }
+}
+@keyframes fadeOut {
+  from { opacity: 1; }
+  to   { opacity: 0; pointer-events: none; }
+}
+
+/* =====================================================
+   UTILIDADES
+   ===================================================== */
+.text-center { text-align: center; }
+.text-right  { text-align: right; }
+.fw-bold     { font-weight: 700; }
+.text-muted  { color: var(--text-muted); }
+.text-danger { color: var(--danger); }
+.text-success{ color: var(--success); }
+.d-none      { display: none !important; }
+
+/* Scrollbar personalizado */
+::-webkit-scrollbar { width: 5px; height: 5px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 10px; }
+::-webkit-scrollbar-thumb:hover { background: var(--text-muted); }
+
+/* =====================================================
+   RESPONSIVE
+   ===================================================== */
+
+/* Tablet: ≤ 1024px */
+@media (max-width: 1024px) {
+  .ventas-layout { grid-template-columns: 1fr; }
+  .ventas-panel-izq,
+  .ventas-panel-der { max-height: 480px; }
+  .dashboard-alerts { grid-template-columns: 1fr; }
+}
+
+/* Mobile: ≤ 768px */
+@media (max-width: 768px) {
+  :root { --sidebar-w: 260px; }
+
+  /* Sidebar oculto fuera de pantalla */
+  .sidebar {
+    transform: translateX(-100%);
+  }
+  .sidebar.open {
+    transform: translateX(0);
+  }
+  .sidebar-toggle { display: flex; }
+
+  /* Main ocupa todo el ancho */
+  .main-content { margin-left: 0; }
+  .menu-btn { display: flex; }
+
+  .section { padding: 16px; }
+
+  .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+
+  .form-grid { grid-template-columns: 1fr; }
+  .form-grid-2 { grid-template-columns: 1fr; }
+
+  .table-controls { flex-direction: column; align-items: stretch; }
+  .search-box { min-width: unset; }
+
+  .pagination-bar { flex-direction: column; align-items: flex-start; }
+
+  .productos-venta-list { grid-template-columns: 1fr; }
+
+  .reportes-grid { grid-template-columns: 1fr 1fr; }
+}
+
+/* Small mobile: ≤ 480px */
+@media (max-width: 480px) {
+  .kpi-grid { grid-template-columns: 1fr 1fr; }
+  .reportes-grid { grid-template-columns: 1fr; }
+  .topbar { padding: 0 14px; }
+  .topbar-date { display: none; }
+}
+
+/* =====================================================
+   PANTALLA DE LOGIN
+   ===================================================== */
+
+.login-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  background: linear-gradient(135deg, #0d2137 0%, #1a3a57 50%, #0d2137 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.login-screen.oculto {
+  display: none;
+}
+
+.login-card {
+  background: #fff;
+  border-radius: 18px;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.35);
+  width: 100%;
+  max-width: 400px;
+  padding: 40px 36px 32px;
+  animation: loginEntrada 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+@keyframes loginEntrada {
+  from { opacity: 0; transform: translateY(30px) scale(0.95); }
+  to   { opacity: 1; transform: translateY(0)    scale(1);    }
+}
+
+/* Cabecera del login */
+.login-header {
+  text-align: center;
+  margin-bottom: 32px;
+}
+
+.login-logo {
+  font-size: 3.5rem;
+  margin-bottom: 10px;
+  display: block;
+  filter: drop-shadow(0 4px 6px rgba(0,0,0,0.1));
+}
+
+.login-title {
+  font-size: 1.8rem;
+  font-weight: 800;
+  color: var(--primary);
+  letter-spacing: -0.5px;
+  margin-bottom: 4px;
+}
+
+.login-subtitle {
+  font-size: 0.88rem;
+  color: var(--text-secondary);
+}
+
+/* Campos del login */
+.login-form-group {
+  margin-bottom: 18px;
+}
+
+.login-form-group label {
+  display: block;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-bottom: 7px;
+}
+
+.login-form-group input {
+  width: 100%;
+  padding: 11px 14px;
+  border: 2px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-size: 0.95rem;
+  color: var(--text);
+  background: var(--bg);
+  outline: none;
+  transition: border-color var(--transition), box-shadow var(--transition), background var(--transition);
+}
+
+.login-form-group input:focus {
+  border-color: var(--primary);
+  background: #fff;
+  box-shadow: 0 0 0 4px rgba(26,115,232,0.12);
+}
+
+.login-form-group input.input-error {
+  border-color: var(--danger);
+  background: var(--danger-light);
+}
+
+/* Wrap de contraseña con botón ver */
+.login-password-wrap {
+  position: relative;
+}
+
+.login-password-wrap input {
+  padding-right: 46px;
+}
+
+.toggle-pass {
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-size: 17px;
+  color: var(--text-muted);
+  padding: 4px;
+  border-radius: 4px;
+  transition: color var(--transition);
+  line-height: 1;
+}
+.toggle-pass:hover { color: var(--primary); }
+
+/* Mensaje de error */
+.login-error {
+  min-height: 20px;
+  font-size: 0.83rem;
+  color: var(--danger);
+  font-weight: 600;
+  text-align: center;
+  margin-bottom: 4px;
+  padding: 0 4px;
+}
+
+/* Botón principal login */
+.login-btn {
+  width: 100%;
+  padding: 13px;
+  background: var(--primary);
+  color: #fff;
+  border: none;
+  border-radius: var(--radius-sm);
+  font-size: 1rem;
+  font-weight: 700;
+  cursor: pointer;
+  margin-top: 8px;
+  transition: background var(--transition), transform var(--transition), box-shadow var(--transition);
+  letter-spacing: 0.3px;
+}
+
+.login-btn:hover {
+  background: var(--primary-dark);
+  transform: translateY(-1px);
+  box-shadow: 0 6px 20px rgba(26,115,232,0.35);
+}
+
+.login-btn:active {
+  transform: translateY(0);
+}
+
+.login-btn:disabled {
+  background: var(--text-muted);
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+
+/* Pie del login */
+.login-footer {
+  text-align: center;
+  margin-top: 22px;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  border-top: 1px solid var(--border);
+  padding-top: 14px;
+}
+
+/* Botón cerrar sesión en topbar */
+.btn-logout {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 12px;
+  background: var(--danger-light);
+  color: var(--danger);
+  border: 1.5px solid #fca5a5;
+  border-radius: var(--radius-sm);
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all var(--transition);
+  white-space: nowrap;
+}
+.btn-logout:hover {
+  background: var(--danger);
+  color: #fff;
+  border-color: var(--danger);
+}
+
+/* =====================================================
+   PRINT STYLES
+   ===================================================== */
+@media print {
+  .sidebar, .topbar, .modal-overlay,
+  .toast-container, .btn, .table-controls,
+  .pagination-bar, .form-actions { display: none !important; }
+
+  .main-content { margin-left: 0 !important; }
+  .section { display: block !important; padding: 0; }
+  body { background: #fff; }
+}
+
+</style>
+</head>
+<body>
+
+  <!-- ==================== PANTALLA DE LOGIN ==================== -->
+  <div class="login-screen" id="loginScreen">
+    <div class="login-card">
+
+      <!-- Logo y título -->
+      <div class="login-header">
+        <div class="login-logo">💊</div>
+        <h1 class="login-title">Farmacia Al Cielo</h1>
+        <p class="login-subtitle">Gestión de Botica &amp; Farmacia</p>
+      </div>
+
+      <!-- Formulario -->
+      <form id="formLogin" novalidate>
+        <div class="login-form-group">
+          <label for="loginUsuario">👤 Usuario</label>
+          <input
+            type="text"
+            id="loginUsuario"
+            placeholder="Ingresa tu usuario"
+            autocomplete="username"
+            required
+          />
+        </div>
+        <div class="login-form-group">
+          <label for="loginPassword">🔒 Contraseña</label>
+          <div class="login-password-wrap">
+            <input
+              type="password"
+              id="loginPassword"
+              placeholder="Ingresa tu contraseña"
+              autocomplete="current-password"
+              required
+            />
+            <button type="button" class="toggle-pass" id="togglePass" title="Mostrar/ocultar">👁</button>
+          </div>
+        </div>
+
+        <!-- Mensaje de error -->
+        <div class="login-error" id="loginError"></div>
+
+        <button type="submit" class="login-btn" id="btnLogin">
+          Ingresar al Sistema
+        </button>
+      </form>
+
+      <div class="login-footer">
+        <span>Sistema seguro · Solo personal autorizado</span>
+      </div>
+    </div>
+  </div>
+  <!-- FIN LOGIN -->
+
+  <!-- ===== SIDEBAR ===== -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <div class="logo">
+        <span class="logo-icon">💊</span>
+        <span class="logo-text">Farmacia Al Cielo</span>
+      </div>
+      <button class="sidebar-toggle" id="sidebarToggle" aria-label="Cerrar menú">✕</button>
+    </div>
+
+    <nav class="sidebar-nav">
+      <ul>
+        <li>
+          <a href="#" class="nav-link active" data-section="dashboard">
+            <span class="nav-icon">🏠</span>
+            <span class="nav-text">Dashboard</span>
+          </a>
+        </li>
+        <li>
+          <a href="#" class="nav-link" data-section="productos">
+            <span class="nav-icon">📦</span>
+            <span class="nav-text">Productos</span>
+          </a>
+        </li>
+        <li>
+          <a href="#" class="nav-link" data-section="inventario">
+            <span class="nav-icon">📋</span>
+            <span class="nav-text">Inventario</span>
+          </a>
+        </li>
+        <li>
+          <a href="#" class="nav-link" data-section="ventas">
+            <span class="nav-icon">🛒</span>
+            <span class="nav-text">Ventas</span>
+          </a>
+        </li>
+        <li>
+          <a href="#" class="nav-link" data-section="reportes">
+            <span class="nav-icon">📊</span>
+            <span class="nav-text">Reportes</span>
+          </a>
+        </li>
+      </ul>
+    </nav>
+
+    <div class="sidebar-footer">
+      <span class="version">v1.0.0</span>
+    </div>
+  </aside>
+
+  <!-- ===== OVERLAY MÓVIL ===== -->
+  <div class="overlay" id="overlay"></div>
+
+  <!-- ===== MAIN CONTENT ===== -->
+  <main class="main-content" id="mainContent">
+
+    <!-- TOPBAR -->
+    <header class="topbar">
+      <button class="menu-btn" id="menuBtn" aria-label="Abrir menú">☰</button>
+      <div class="topbar-title" id="topbarTitle">Dashboard</div>
+      <div class="topbar-right">
+        <span class="topbar-date" id="topbarDate"></span>
+        <div class="user-badge" id="userBadge">Admin</div>
+        <button class="btn-logout" id="btnLogout" title="Cerrar sesión">🚪 Salir</button>
+      </div>
+    </header>
+
+    <!-- ==================== SECCIÓN: DASHBOARD ==================== -->
+    <section class="section active" id="section-dashboard">
+      <div class="section-header">
+        <h2>Dashboard General</h2>
+        <p>Resumen del estado actual de la botica</p>
+      </div>
+
+      <!-- Tarjetas KPI -->
+      <div class="kpi-grid">
+        <div class="kpi-card kpi-blue">
+          <div class="kpi-icon">📦</div>
+          <div class="kpi-data">
+            <span class="kpi-value" id="kpiTotalProductos">0</span>
+            <span class="kpi-label">Total Productos</span>
+          </div>
+        </div>
+        <div class="kpi-card kpi-red">
+          <div class="kpi-icon">❌</div>
+          <div class="kpi-data">
+            <span class="kpi-value" id="kpiAgotados">0</span>
+            <span class="kpi-label">Productos Agotados</span>
+          </div>
+        </div>
+        <div class="kpi-card kpi-orange">
+          <div class="kpi-icon">⚠️</div>
+          <div class="kpi-data">
+            <span class="kpi-value" id="kpiPorVencer">0</span>
+            <span class="kpi-label">Próximos a Vencer</span>
+          </div>
+        </div>
+        <div class="kpi-card kpi-yellow">
+          <div class="kpi-icon">📉</div>
+          <div class="kpi-data">
+            <span class="kpi-value" id="kpiStockBajo">0</span>
+            <span class="kpi-label">Stock Bajo</span>
+          </div>
+        </div>
+        <div class="kpi-card kpi-green">
+          <div class="kpi-icon">🛒</div>
+          <div class="kpi-data">
+            <span class="kpi-value" id="kpiVentasDia">0</span>
+            <span class="kpi-label">Ventas del Día</span>
+          </div>
+        </div>
+        <div class="kpi-card kpi-teal">
+          <div class="kpi-icon">💰</div>
+          <div class="kpi-data">
+            <span class="kpi-value" id="kpiIngresosDia">S/ 0.00</span>
+            <span class="kpi-label">Ingresos del Día</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Alertas rápidas -->
+      <div class="dashboard-alerts">
+        <div class="alert-panel">
+          <h3>⚠️ Productos con Stock Bajo</h3>
+          <div id="alertaStockBajo" class="alert-list"></div>
+        </div>
+        <div class="alert-panel">
+          <h3>📅 Próximos a Vencer (30 días)</h3>
+          <div id="alertaPorVencer" class="alert-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SECCIÓN: PRODUCTOS ==================== -->
+    <section class="section" id="section-productos">
+      <div class="section-header">
+        <h2>Registro de Productos</h2>
+        <p>Agrega o edita medicamentos del inventario</p>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h3 id="formTitle">Nuevo Medicamento</h3>
+          <button class="btn btn-secondary btn-sm" id="btnLimpiarForm">🔄 Limpiar</button>
+        </div>
+        <form id="formProducto" novalidate>
+          <!-- Fila 1 -->
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="prodCodigo">Código</label>
+              <input type="text" id="prodCodigo" placeholder="Autogenerado" readonly />
+            </div>
+            <div class="form-group">
+              <label for="prodNombre">Nombre del Medicamento <span class="req">*</span></label>
+              <input type="text" id="prodNombre" placeholder="Ej: Paracetamol 500mg" required />
+              <span class="error-msg" id="errNombre"></span>
+            </div>
+            <div class="form-group">
+              <label for="prodCategoria">Categoría <span class="req">*</span></label>
+              <select id="prodCategoria" required>
+                <option value="">-- Seleccionar --</option>
+                <option>Analgésicos</option>
+                <option>Antibióticos</option>
+                <option>Antiinflamatorios</option>
+                <option>Antihistamínicos</option>
+                <option>Antihipertensivos</option>
+                <option>Antidiabéticos</option>
+                <option>Vitaminas y Suplementos</option>
+                <option>Antiácidos</option>
+                <option>Antiparasitarios</option>
+                <option>Dermatológicos</option>
+                <option>Oftalmológicos</option>
+                <option>Otros</option>
+              </select>
+              <span class="error-msg" id="errCategoria"></span>
+            </div>
+            <div class="form-group">
+              <label for="prodLaboratorio">Laboratorio <span class="req">*</span></label>
+              <input type="text" id="prodLaboratorio" placeholder="Ej: Bayer" required />
+              <span class="error-msg" id="errLaboratorio"></span>
+            </div>
+          </div>
+
+          <!-- Fila 2 -->
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="prodPresentacion">Presentación <span class="req">*</span></label>
+              <select id="prodPresentacion" required>
+                <option value="">-- Seleccionar --</option>
+                <option>Tabletas</option>
+                <option>Cápsulas</option>
+                <option>Jarabe</option>
+                <option>Suspensión</option>
+                <option>Inyectable</option>
+                <option>Crema</option>
+                <option>Gel</option>
+                <option>Gotas</option>
+                <option>Spray</option>
+                <option>Supositorios</option>
+                <option>Parche</option>
+                <option>Polvo</option>
+              </select>
+              <span class="error-msg" id="errPresentacion"></span>
+            </div>
+            <div class="form-group">
+              <label for="prodLote">Lote <span class="req">*</span></label>
+              <input type="text" id="prodLote" placeholder="Ej: LOT-2024-001" required />
+              <span class="error-msg" id="errLote"></span>
+            </div>
+            <div class="form-group">
+              <label for="prodFechaVenc">Fecha de Vencimiento <span class="req">*</span></label>
+              <input type="date" id="prodFechaVenc" required />
+              <span class="error-msg" id="errFechaVenc"></span>
+            </div>
+            <div class="form-group">
+              <label for="prodEstado">Estado</label>
+              <select id="prodEstado">
+                <option value="Disponible">Disponible</option>
+                <option value="Agotado">Agotado</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Fila 3 -->
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="prodPrecioCompra">Precio Compra (S/) <span class="req">*</span></label>
+              <input type="number" id="prodPrecioCompra" placeholder="0.00" step="0.01" min="0" required />
+              <span class="error-msg" id="errPrecioCompra"></span>
+            </div>
+            <div class="form-group">
+              <label for="prodPrecioVenta">Precio Venta (S/) <span class="req">*</span></label>
+              <input type="number" id="prodPrecioVenta" placeholder="0.00" step="0.01" min="0" required />
+              <span class="error-msg" id="errPrecioVenta"></span>
+            </div>
+            <div class="form-group">
+              <label for="prodStock">Stock Actual <span class="req">*</span></label>
+              <input type="number" id="prodStock" placeholder="0" min="0" required />
+              <span class="error-msg" id="errStock"></span>
+            </div>
+            <div class="form-group">
+              <label for="prodStockMin">Stock Mínimo <span class="req">*</span></label>
+              <input type="number" id="prodStockMin" placeholder="5" min="0" required />
+              <span class="error-msg" id="errStockMin"></span>
+            </div>
+          </div>
+
+          <!-- Observaciones -->
+          <div class="form-group full-width">
+            <label for="prodObservaciones">Observaciones</label>
+            <textarea id="prodObservaciones" rows="3" placeholder="Indicaciones adicionales, contraindicaciones, etc."></textarea>
+          </div>
+
+          <!-- Botones -->
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary" id="btnGuardarProducto">💾 Guardar Medicamento</button>
+            <button type="button" class="btn btn-secondary" id="btnCancelarEdicion" style="display:none">✕ Cancelar Edición</button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- ==================== SECCIÓN: INVENTARIO ==================== -->
+    <section class="section" id="section-inventario">
+      <div class="section-header">
+        <h2>Inventario de Medicamentos</h2>
+        <p>Gestión completa del stock disponible</p>
+      </div>
+
+      <div class="card">
+        <!-- Controles tabla -->
+        <div class="table-controls">
+          <div class="search-box">
+            <span class="search-icon">🔍</span>
+            <input type="text" id="buscarInventario" placeholder="Buscar medicamento..." />
+          </div>
+          <div class="table-filters">
+            <select id="filtroCategoria">
+              <option value="">Todas las categorías</option>
+            </select>
+            <select id="filtroEstado">
+              <option value="">Todos los estados</option>
+              <option value="Disponible">Disponible</option>
+              <option value="Agotado">Agotado</option>
+            </select>
+          </div>
+          <button class="btn btn-primary btn-sm" id="btnNuevoProducto">+ Nuevo Producto</button>
+        </div>
+
+        <!-- Leyenda colores -->
+        <div class="leyenda">
+          <span class="leyenda-item"><span class="dot dot-red"></span> Vencido / Agotado</span>
+          <span class="leyenda-item"><span class="dot dot-orange"></span> Próximo a vencer</span>
+          <span class="leyenda-item"><span class="dot dot-yellow"></span> Stock bajo</span>
+        </div>
+
+        <!-- Tabla -->
+        <div class="table-wrapper">
+          <table class="data-table" id="tablaInventario">
+            <thead>
+              <tr>
+                <th data-col="codigo" class="sortable">Código <span class="sort-icon">↕</span></th>
+                <th data-col="nombre" class="sortable">Nombre <span class="sort-icon">↕</span></th>
+                <th data-col="categoria" class="sortable">Categoría <span class="sort-icon">↕</span></th>
+                <th data-col="laboratorio" class="sortable">Laboratorio <span class="sort-icon">↕</span></th>
+                <th data-col="presentacion" class="sortable">Presentación <span class="sort-icon">↕</span></th>
+                <th data-col="stock" class="sortable">Stock <span class="sort-icon">↕</span></th>
+                <th data-col="precioVenta" class="sortable">P. Venta <span class="sort-icon">↕</span></th>
+                <th data-col="fechaVenc" class="sortable">Vencimiento <span class="sort-icon">↕</span></th>
+                <th data-col="estado">Estado</th>
+                <th>Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="cuerpoInventario">
+              <!-- Filas generadas por JS -->
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Paginación -->
+        <div class="pagination-bar">
+          <span id="infoRegistros">Mostrando 0 de 0 registros</span>
+          <div class="pagination-btns" id="paginacionBtns"></div>
+          <select id="registrosPorPagina">
+            <option value="10">10 por página</option>
+            <option value="25">25 por página</option>
+            <option value="50">50 por página</option>
+          </select>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SECCIÓN: VENTAS ==================== -->
+    <section class="section" id="section-ventas">
+      <div class="section-header">
+        <h2>Control de Ventas</h2>
+        <p>Registra y gestiona las ventas de medicamentos</p>
+      </div>
+
+      <div class="ventas-layout">
+        <!-- Panel de selección -->
+        <div class="card ventas-panel-izq">
+          <div class="card-header">
+            <h3>Seleccionar Medicamentos</h3>
+          </div>
+          <div class="search-box mb-1">
+            <span class="search-icon">🔍</span>
+            <input type="text" id="buscarVenta" placeholder="Buscar medicamento para vender..." />
+          </div>
+          <div class="productos-venta-list" id="productosVentaList">
+            <!-- Tarjetas de productos -->
+          </div>
+        </div>
+
+        <!-- Panel del carrito -->
+        <div class="card ventas-panel-der">
+          <div class="card-header">
+            <h3>🛒 Carrito de Venta</h3>
+            <button class="btn btn-secondary btn-sm" id="btnLimpiarCarrito">🗑 Limpiar</button>
+          </div>
+
+          <!-- Datos cliente -->
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label for="ventaCliente">Cliente</label>
+              <input type="text" id="ventaCliente" placeholder="Nombre del cliente (opcional)" />
+            </div>
+            <div class="form-group">
+              <label for="ventaComprobante">Comprobante</label>
+              <select id="ventaComprobante">
+                <option value="Boleta">Boleta</option>
+                <option value="Factura">Factura</option>
+                <option value="Ticket">Ticket</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Items del carrito -->
+          <div class="carrito-items" id="carritoItems">
+            <div class="carrito-vacio" id="carritoVacio">
+              <span>🛒</span>
+              <p>El carrito está vacío</p>
+              <small>Busca y agrega medicamentos desde el panel izquierdo</small>
+            </div>
+          </div>
+
+          <!-- Totales -->
+          <div class="totales-box" id="totalesBox" style="display:none">
+            <div class="total-row">
+              <span>Subtotal:</span>
+              <span id="totalSubtotal">S/ 0.00</span>
+            </div>
+            <div class="total-row">
+              <span>IGV (18%):</span>
+              <span id="totalIGV">S/ 0.00</span>
+            </div>
+            <div class="total-row total-final">
+              <span>TOTAL:</span>
+              <span id="totalFinal">S/ 0.00</span>
+            </div>
+            <button class="btn btn-success btn-block" id="btnFinalizarVenta">✅ Finalizar Venta</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Historial de ventas -->
+      <div class="card mt-2">
+        <div class="card-header">
+          <h3>📜 Historial de Ventas</h3>
+          <div class="table-filters">
+            <input type="date" id="filtroFechaVenta" />
+            <button class="btn btn-secondary btn-sm" id="btnFiltrarVentas">Filtrar</button>
+          </div>
+        </div>
+        <div class="table-wrapper">
+          <table class="data-table" id="tablaVentas">
+            <thead>
+              <tr>
+                <th>N° Venta</th>
+                <th>Fecha y Hora</th>
+                <th>Cliente</th>
+                <th>Comprobante</th>
+                <th>Items</th>
+                <th>Subtotal</th>
+                <th>IGV</th>
+                <th>Total</th>
+                <th>Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="cuerpoVentas"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SECCIÓN: REPORTES ==================== -->
+    <section class="section" id="section-reportes">
+      <div class="section-header">
+        <h2>Reportes</h2>
+        <p>Genera e imprime reportes del sistema</p>
+      </div>
+
+      <div class="reportes-grid">
+        <div class="reporte-card" id="btnReporteInventario">
+          <div class="reporte-icon">📋</div>
+          <h3>Reporte de Inventario</h3>
+          <p>Lista completa de todos los medicamentos con stock y precios.</p>
+          <button class="btn btn-primary">📄 Generar Reporte</button>
+        </div>
+        <div class="reporte-card" id="btnReporteVentas">
+          <div class="reporte-icon">💵</div>
+          <h3>Reporte de Ventas</h3>
+          <p>Historial de ventas realizadas con totales e IGV.</p>
+          <button class="btn btn-primary">📄 Generar Reporte</button>
+        </div>
+        <div class="reporte-card" id="btnReportePorVencer">
+          <div class="reporte-icon">📅</div>
+          <h3>Próximos a Vencer</h3>
+          <p>Medicamentos con fecha de vencimiento en los próximos 30 días.</p>
+          <button class="btn btn-warning">📄 Generar Reporte</button>
+        </div>
+        <div class="reporte-card" id="btnReporteStockBajo">
+          <div class="reporte-icon">📉</div>
+          <h3>Stock Bajo</h3>
+          <p>Medicamentos que han llegado o están por debajo del stock mínimo.</p>
+          <button class="btn btn-warning">📄 Generar Reporte</button>
+        </div>
+      </div>
+
+      <!-- Vista previa del reporte -->
+      <div class="card mt-2" id="reportePreview" style="display:none">
+        <div class="card-header">
+          <h3 id="reporteTitulo">Reporte</h3>
+          <div>
+            <button class="btn btn-primary btn-sm" id="btnImprimirReporte">🖨 Imprimir</button>
+            <button class="btn btn-secondary btn-sm" id="btnCerrarReporte">✕ Cerrar</button>
+          </div>
+        </div>
+        <div id="reporteContenido"></div>
+      </div>
+    </section>
+
+  </main><!-- fin main-content -->
+
+  <!-- ==================== MODAL: COMPROBANTE ==================== -->
+  <div class="modal-overlay" id="modalComprobante">
+    <div class="modal modal-lg">
+      <div class="modal-header">
+        <h3>🧾 Comprobante de Venta</h3>
+        <button class="modal-close" id="cerrarComprobante">✕</button>
+      </div>
+      <div class="modal-body" id="comprobanteContenido"></div>
+      <div class="modal-footer">
+        <button class="btn btn-primary" id="btnImprimirComprobante">🖨 Imprimir</button>
+        <button class="btn btn-secondary" id="btnCerrarComprobanteBtn">Cerrar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: DETALLE VENTA ==================== -->
+  <div class="modal-overlay" id="modalDetalleVenta">
+    <div class="modal modal-lg">
+      <div class="modal-header">
+        <h3>🧾 Detalle de Venta</h3>
+        <button class="modal-close" id="cerrarDetalleVenta">✕</button>
+      </div>
+      <div class="modal-body" id="detalleVentaContenido"></div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" id="btnCerrarDetalleVenta">Cerrar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: CONFIRMACIÓN ==================== -->
+  <div class="modal-overlay" id="modalConfirm">
+    <div class="modal modal-sm">
+      <div class="modal-header">
+        <h3>⚠️ Confirmar Acción</h3>
+      </div>
+      <div class="modal-body">
+        <p id="confirmMsg">¿Estás seguro de realizar esta acción?</p>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-danger" id="confirmOk">Sí, confirmar</button>
+        <button class="btn btn-secondary" id="confirmCancel">Cancelar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== TOAST NOTIFICACIONES ==================== -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <script src="js/script.js"></script>
+<script>window.APP_SETTINGS = {
+};</script>
+<script>
+/* =====================================================
+   Farmacia Al Cielo - Script Principal
+   Gestión de Botica / Farmacia
+   Tecnología: Vanilla JS + LocalStorage
+   ===================================================== */
+
+'use strict';
+
+/* =====================================================
+   CREDENCIALES DE ACCESO
+   ===================================================== */
+const USUARIOS = [
+  { usuario: 'silvia', password: 'silvia456', nombre: 'Silvia' }
+];
+
+/* =====================================================
+   MÓDULO DE AUTENTICACIÓN
+   ===================================================== */
+
+/**
+ * Verifica si hay una sesión activa guardada.
+ * Si no, muestra el login y bloquea el sistema.
+ */
+function verificarSesion() {
+  const sesion = sessionStorage.getItem('farma_sesion');
+  if (sesion) {
+    const datos = JSON.parse(sesion);
+    ocultarLogin(datos.nombre);
+    iniciarSistema();   // Arranca el sistema si ya había sesión
+  } else {
+    mostrarLogin();
+  }
+}
+
+/** Muestra la pantalla de login y oculta el sistema */
+function mostrarLogin() {
+  document.getElementById('loginScreen').classList.remove('oculto');
+  document.getElementById('loginUsuario').focus();
+}
+
+/** Oculta el login y muestra el sistema con el nombre del usuario */
+function ocultarLogin(nombre) {
+  document.getElementById('loginScreen').classList.add('oculto');
+  document.getElementById('userBadge').textContent = '👤 ' + nombre;
+}
+
+/** Inicializa los eventos de la pantalla de login */
+function inicializarLogin() {
+  const form      = document.getElementById('formLogin');
+  const toggleBtn = document.getElementById('togglePass');
+  const passInput = document.getElementById('loginPassword');
+  const btnLogin  = document.getElementById('btnLogin');
+
+  // Submit del formulario
+  form.addEventListener('submit', e => {
+    e.preventDefault();
+    intentarLogin();
+  });
+
+  // Mostrar / ocultar contraseña
+  toggleBtn.addEventListener('click', () => {
+    const esPwd = passInput.type === 'password';
+    passInput.type   = esPwd ? 'text' : 'password';
+    toggleBtn.textContent = esPwd ? '🙈' : '👁';
+  });
+
+  // Limpiar error al escribir
+  document.getElementById('loginUsuario').addEventListener('input', () => {
+    limpiarErrorLogin();
+  });
+  passInput.addEventListener('input', () => {
+    limpiarErrorLogin();
+  });
+
+  // Botón cerrar sesión
+  document.getElementById('btnLogout').addEventListener('click', () => {
+    confirmar('¿Deseas cerrar la sesión?', cerrarSesion);
+  });
+}
+
+/** Intenta autenticar con los datos ingresados */
+function intentarLogin() {
+  const usuarioInput = document.getElementById('loginUsuario').value.trim().toLowerCase();
+  const passInput    = document.getElementById('loginPassword').value;
+  const btnLogin     = document.getElementById('btnLogin');
+  const errorDiv     = document.getElementById('loginError');
+
+  // Deshabilitar botón brevemente (evita doble clic)
+  btnLogin.disabled = true;
+  btnLogin.textContent = 'Verificando...';
+
+  setTimeout(() => {
+    const encontrado = USUARIOS.find(
+      u => u.usuario === usuarioInput && u.password === passInput
+    );
+
+    if (encontrado) {
+      // Guardar sesión
+      sessionStorage.setItem('farma_sesion', JSON.stringify({
+        usuario: encontrado.usuario,
+        nombre:  encontrado.nombre
+      }));
+      errorDiv.textContent = '';
+      ocultarLogin(encontrado.nombre);
+      // Inicializar el sistema
+      iniciarSistema();
+    } else {
+      // Credenciales incorrectas
+      errorDiv.textContent = '❌ Usuario o contraseña incorrectos.';
+      document.getElementById('loginUsuario').classList.add('input-error');
+      document.getElementById('loginPassword').classList.add('input-error');
+      document.getElementById('loginPassword').value = '';
+      document.getElementById('loginUsuario').focus();
+    }
+
+    btnLogin.disabled = false;
+    btnLogin.textContent = 'Ingresar al Sistema';
+  }, 400); // pequeño delay para sensación de verificación
+}
+
+/** Limpia los estilos de error en el login */
+function limpiarErrorLogin() {
+  document.getElementById('loginError').textContent = '';
+  document.getElementById('loginUsuario').classList.remove('input-error');
+  document.getElementById('loginPassword').classList.remove('input-error');
+}
+
+/** Cierra la sesión y muestra el login nuevamente */
+function cerrarSesion() {
+  sessionStorage.removeItem('farma_sesion');
+  // Limpiar carrito en memoria
+  App.carrito = [];
+  // Limpiar campos del login
+  document.getElementById('loginUsuario').value  = '';
+  document.getElementById('loginPassword').value = '';
+  document.getElementById('loginPassword').type  = 'password';
+  document.getElementById('togglePass').textContent = '👁';
+  limpiarErrorLogin();
+  mostrarLogin();
+}
+
+/* =====================================================
+   CONSTANTES Y CONFIGURACIÓN
+   ===================================================== */
+const KEYS = {
+  PRODUCTOS: 'farma_productos',
+  VENTAS:    'farma_ventas',
+  COUNTER:   'farma_counter'
+};
+
+const IGV = 0.18;                 // 18%
+const DIAS_ALERTA_VENCER = 30;   // días para alertar próximos a vencer
+
+/* =====================================================
+   ESTADO GLOBAL DE LA APLICACIÓN
+   ===================================================== */
+const App = {
+  productos: [],    // Array de productos
+  ventas:    [],    // Array de ventas
+  carrito:   [],    // Items del carrito actual
+
+  // Inventario: paginación / orden / filtros
+  inv: {
+    paginaActual: 1,
+    porPagina: 10,
+    sortCol: 'nombre',
+    sortDir: 'asc',
+    busqueda: '',
+    filtroCategoria: '',
+    filtroEstado: ''
+  },
+
+  productoEditandoId: null,   // ID del producto en edición (null = nuevo)
+  ventasFiltradas: null       // Para filtro de fecha en historial
+};
+
+/* =====================================================
+   UTILIDADES DE LOCALSTORE
+   ===================================================== */
+
+/** Lee datos del localStorage */
+function lsGet(key) {
+  try {
+    return JSON.parse(localStorage.getItem(key)) || [];
+  } catch { return []; }
+}
+
+/** Guarda datos en localStorage */
+function lsSet(key, data) {
+  localStorage.setItem(key, JSON.stringify(data));
+}
+
+/** Genera un ID correlativo con prefijo */
+function generarCodigo(prefijo = 'FAR') {
+  let counter = parseInt(localStorage.getItem(KEYS.COUNTER) || '0') + 1;
+  localStorage.setItem(KEYS.COUNTER, counter);
+  return `${prefijo}-${String(counter).padStart(4, '0')}`;
+}
+
+/* =====================================================
+   INICIALIZACIÓN
+   ===================================================== */
+
+document.addEventListener('DOMContentLoaded', () => {
+  inicializarLogin();   // Siempre inicializa el login primero
+  verificarSesion();    // Comprueba si ya hay sesión activa
+});
+
+/** Inicializa el sistema principal (solo tras autenticación) */
+function iniciarSistema() {
+  cargarDatos();
+  cargarDatosDemo();    // Carga demo solo si no hay datos previos
+  inicializarUI();
+  inicializarEventos();
+  mostrarSeccion('dashboard');
+  actualizarFechaTopbar();
+}
+
+/** Carga datos desde localStorage */
+function cargarDatos() {
+  App.productos = lsGet(KEYS.PRODUCTOS);
+  App.ventas    = lsGet(KEYS.VENTAS);
+}
+
+/** Inicializa elementos de UI que dependen de datos cargados */
+function inicializarUI() {
+  poblarFiltroCategorias();
+  setMinFechaVencimiento();
+}
+
+/** Configura todos los event listeners */
+function inicializarEventos() {
+
+  // ---- Navegación sidebar ----
+  document.querySelectorAll('.nav-link').forEach(link => {
+    link.addEventListener('click', e => {
+      e.preventDefault();
+      const sec = link.dataset.section;
+      mostrarSeccion(sec);
+      cerrarSidebarMovil();
+    });
+  });
+
+  // ---- Botón hamburguesa / cerrar sidebar ----
+  document.getElementById('menuBtn').addEventListener('click', abrirSidebarMovil);
+  document.getElementById('sidebarToggle').addEventListener('click', cerrarSidebarMovil);
+  document.getElementById('overlay').addEventListener('click', cerrarSidebarMovil);
+
+  // ---- Formulario de producto ----
+  document.getElementById('formProducto').addEventListener('submit', guardarProducto);
+  document.getElementById('btnLimpiarForm').addEventListener('click', limpiarFormProducto);
+  document.getElementById('btnCancelarEdicion').addEventListener('click', cancelarEdicion);
+
+  // ---- Inventario: navegación desde botón "Nuevo Producto" ----
+  document.getElementById('btnNuevoProducto').addEventListener('click', () => {
+    cancelarEdicion();
+    mostrarSeccion('productos');
+  });
+
+  // ---- Inventario: búsqueda y filtros ----
+  document.getElementById('buscarInventario').addEventListener('input', e => {
+    App.inv.busqueda = e.target.value.toLowerCase().trim();
+    App.inv.paginaActual = 1;
+    renderizarTablaInventario();
+  });
+  document.getElementById('filtroCategoria').addEventListener('change', e => {
+    App.inv.filtroCategoria = e.target.value;
+    App.inv.paginaActual = 1;
+    renderizarTablaInventario();
+  });
+  document.getElementById('filtroEstado').addEventListener('change', e => {
+    App.inv.filtroEstado = e.target.value;
+    App.inv.paginaActual = 1;
+    renderizarTablaInventario();
+  });
+  document.getElementById('registrosPorPagina').addEventListener('change', e => {
+    App.inv.porPagina = parseInt(e.target.value);
+    App.inv.paginaActual = 1;
+    renderizarTablaInventario();
+  });
+
+  // ---- Inventario: ordenar columnas ----
+  document.querySelectorAll('#tablaInventario th.sortable').forEach(th => {
+    th.addEventListener('click', () => {
+      const col = th.dataset.col;
+      if (App.inv.sortCol === col) {
+        App.inv.sortDir = App.inv.sortDir === 'asc' ? 'desc' : 'asc';
+      } else {
+        App.inv.sortCol = col;
+        App.inv.sortDir = 'asc';
+      }
+      renderizarTablaInventario();
+    });
+  });
+
+  // ---- Ventas: búsqueda de productos ----
+  document.getElementById('buscarVenta').addEventListener('input', e => {
+    renderizarProductosVenta(e.target.value.toLowerCase().trim());
+  });
+
+  // ---- Ventas: limpiar carrito ----
+  document.getElementById('btnLimpiarCarrito').addEventListener('click', () => {
+    if (App.carrito.length === 0) return;
+    confirmar('¿Deseas limpiar el carrito de venta?', limpiarCarrito);
+  });
+
+  // ---- Ventas: finalizar venta ----
+  document.getElementById('btnFinalizarVenta').addEventListener('click', finalizarVenta);
+
+  // ---- Ventas: filtrar historial ----
+  document.getElementById('btnFiltrarVentas').addEventListener('click', filtrarHistorialVentas);
+
+  // ---- Modales: cerrar ----
+  document.getElementById('cerrarComprobante').addEventListener('click', () => cerrarModal('modalComprobante'));
+  document.getElementById('btnCerrarComprobanteBtn').addEventListener('click', () => cerrarModal('modalComprobante'));
+  document.getElementById('cerrarDetalleVenta').addEventListener('click', () => cerrarModal('modalDetalleVenta'));
+  document.getElementById('btnCerrarDetalleVenta').addEventListener('click', () => cerrarModal('modalDetalleVenta'));
+
+  // ---- Imprimir comprobante ----
+  document.getElementById('btnImprimirComprobante').addEventListener('click', () => window.print());
+
+  // ---- Reportes ----
+  document.getElementById('btnReporteInventario').querySelector('button').addEventListener('click', () => generarReporte('inventario'));
+  document.getElementById('btnReporteVentas').querySelector('button').addEventListener('click', () => generarReporte('ventas'));
+  document.getElementById('btnReportePorVencer').querySelector('button').addEventListener('click', () => generarReporte('porVencer'));
+  document.getElementById('btnReporteStockBajo').querySelector('button').addEventListener('click', () => generarReporte('stockBajo'));
+  document.getElementById('btnImprimirReporte').addEventListener('click', () => window.print());
+  document.getElementById('btnCerrarReporte').addEventListener('click', () => {
+    document.getElementById('reportePreview').style.display = 'none';
+  });
+
+  // ---- Cerrar modales al hacer clic fuera ----
+  ['modalComprobante', 'modalDetalleVenta', 'modalConfirm'].forEach(id => {
+    document.getElementById(id).addEventListener('click', function(e) {
+      if (e.target === this) cerrarModal(id);
+    });
+  });
+}
+
+/* =====================================================
+   NAVEGACIÓN DE SECCIONES
+   ===================================================== */
+
+function mostrarSeccion(nombre) {
+  // Ocultar todas
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+
+  // Mostrar la seleccionada
+  const sec = document.getElementById(`section-${nombre}`);
+  if (sec) sec.classList.add('active');
+
+  const link = document.querySelector(`.nav-link[data-section="${nombre}"]`);
+  if (link) link.classList.add('active');
+
+  // Actualizar título del topbar
+  const titulos = {
+    dashboard: 'Dashboard',
+    productos: 'Registro de Productos',
+    inventario: 'Inventario',
+    ventas: 'Control de Ventas',
+    reportes: 'Reportes'
+  };
+  document.getElementById('topbarTitle').textContent = titulos[nombre] || nombre;
+
+  // Renderizar contenido según sección
+  if (nombre === 'dashboard')  renderizarDashboard();
+  if (nombre === 'inventario') renderizarTablaInventario();
+  if (nombre === 'ventas')     { renderizarProductosVenta(); renderizarHistorialVentas(); }
+}
+
+/* =====================================================
+   SIDEBAR MÓVIL
+   ===================================================== */
+
+function abrirSidebarMovil() {
+  document.getElementById('sidebar').classList.add('open');
+  document.getElementById('overlay').classList.add('visible');
+}
+
+function cerrarSidebarMovil() {
+  document.getElementById('sidebar').classList.remove('open');
+  document.getElementById('overlay').classList.remove('visible');
+}
+
+/* =====================================================
+   FECHA EN TOPBAR
+   ===================================================== */
+
+function actualizarFechaTopbar() {
+  const ahora = new Date();
+  const opciones = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+  document.getElementById('topbarDate').textContent = ahora.toLocaleDateString('es-PE', opciones);
+}
+
+/* =====================================================
+   DASHBOARD
+   ===================================================== */
+
+function renderizarDashboard() {
+  const hoy = new Date();
+  hoy.setHours(0, 0, 0, 0);
+
+  const prods = App.productos;
+
+  // KPIs básicos
+  const totalProductos = prods.length;
+  const agotados = prods.filter(p => p.estado === 'Agotado' || p.stock <= 0).length;
+  const porVencer = prods.filter(p => estaProximoVencer(p.fechaVenc)).length;
+  const stockBajo = prods.filter(p => p.stock > 0 && p.stock <= p.stockMin).length;
+
+  // Ventas del día
+  const fechaHoy = hoy.toISOString().split('T')[0];
+  const ventasHoy = App.ventas.filter(v => v.fecha.startsWith(fechaHoy));
+  const ventasDia = ventasHoy.length;
+  const ingresosDia = ventasHoy.reduce((sum, v) => sum + v.total, 0);
+
+  // Pintar KPIs
+  document.getElementById('kpiTotalProductos').textContent = totalProductos;
+  document.getElementById('kpiAgotados').textContent       = agotados;
+  document.getElementById('kpiPorVencer').textContent      = porVencer;
+  document.getElementById('kpiStockBajo').textContent      = stockBajo;
+  document.getElementById('kpiVentasDia').textContent      = ventasDia;
+  document.getElementById('kpiIngresosDia').textContent    = `S/ ${ingresosDia.toFixed(2)}`;
+
+  // Alertas stock bajo
+  const divStockBajo = document.getElementById('alertaStockBajo');
+  const prodsStockBajo = prods.filter(p => p.stock <= p.stockMin && p.stock > 0);
+  if (prodsStockBajo.length === 0) {
+    divStockBajo.innerHTML = '<div class="alert-empty">✅ No hay productos con stock bajo</div>';
+  } else {
+    divStockBajo.innerHTML = prodsStockBajo.slice(0, 8).map(p => `
+      <div class="alert-item alerta-stock">
+        <span class="nombre">${escHtml(p.nombre)}</span>
+        <span class="detalle">Stock: ${p.stock} / Mín: ${p.stockMin}</span>
+      </div>
+    `).join('');
+  }
+
+  // Alertas por vencer
+  const divPorVencer = document.getElementById('alertaPorVencer');
+  const prodsPorVencer = prods.filter(p => estaProximoVencer(p.fechaVenc));
+  if (prodsPorVencer.length === 0) {
+    divPorVencer.innerHTML = '<div class="alert-empty">✅ No hay productos próximos a vencer</div>';
+  } else {
+    divPorVencer.innerHTML = prodsPorVencer.slice(0, 8).map(p => `
+      <div class="alert-item alerta-vencer">
+        <span class="nombre">${escHtml(p.nombre)}</span>
+        <span class="detalle">Vence: ${formatFecha(p.fechaVenc)}</span>
+      </div>
+    `).join('');
+  }
+}
+
+/* =====================================================
+   MÓDULO PRODUCTOS - FORMULARIO
+   ===================================================== */
+
+/** Inicializa la fecha mínima de vencimiento (mañana) */
+function setMinFechaVencimiento() {
+  const manana = new Date();
+  manana.setDate(manana.getDate() + 1);
+  document.getElementById('prodFechaVenc').min = manana.toISOString().split('T')[0];
+}
+
+/** Obtiene los datos del formulario de producto */
+function obtenerDatosFormProducto() {
+  return {
+    nombre:        document.getElementById('prodNombre').value.trim(),
+    categoria:     document.getElementById('prodCategoria').value,
+    laboratorio:   document.getElementById('prodLaboratorio').value.trim(),
+    presentacion:  document.getElementById('prodPresentacion').value,
+    lote:          document.getElementById('prodLote').value.trim(),
+    fechaVenc:     document.getElementById('prodFechaVenc').value,
+    precioCompra:  parseFloat(document.getElementById('prodPrecioCompra').value) || 0,
+    precioVenta:   parseFloat(document.getElementById('prodPrecioVenta').value) || 0,
+    stock:         parseInt(document.getElementById('prodStock').value) || 0,
+    stockMin:      parseInt(document.getElementById('prodStockMin').value) || 0,
+    estado:        document.getElementById('prodEstado').value,
+    observaciones: document.getElementById('prodObservaciones').value.trim()
+  };
+}
+
+/** Valida el formulario de producto. Retorna true si es válido. */
+function validarFormProducto(datos) {
+  let valido = true;
+
+  const campos = [
+    { id: 'errNombre',        val: datos.nombre,        msg: 'El nombre es obligatorio.' },
+    { id: 'errCategoria',     val: datos.categoria,     msg: 'Selecciona una categoría.' },
+    { id: 'errLaboratorio',   val: datos.laboratorio,   msg: 'El laboratorio es obligatorio.' },
+    { id: 'errPresentacion',  val: datos.presentacion,  msg: 'Selecciona una presentación.' },
+    { id: 'errLote',          val: datos.lote,           msg: 'El lote es obligatorio.' },
+    { id: 'errFechaVenc',     val: datos.fechaVenc,      msg: 'La fecha de vencimiento es obligatoria.' }
+  ];
+
+  campos.forEach(c => {
+    const el = document.getElementById(c.id);
+    if (!c.val) { el.textContent = c.msg; valido = false; }
+    else el.textContent = '';
+  });
+
+  const errPC = document.getElementById('errPrecioCompra');
+  if (datos.precioCompra <= 0) { errPC.textContent = 'Precio de compra debe ser mayor a 0.'; valido = false; }
+  else errPC.textContent = '';
+
+  const errPV = document.getElementById('errPrecioVenta');
+  if (datos.precioVenta <= 0) { errPV.textContent = 'Precio de venta debe ser mayor a 0.'; valido = false; }
+  else errPV.textContent = '';
+
+  const errSt = document.getElementById('errStock');
+  if (isNaN(datos.stock) || datos.stock < 0) { errSt.textContent = 'Stock debe ser un número ≥ 0.'; valido = false; }
+  else errSt.textContent = '';
+
+  const errStMin = document.getElementById('errStockMin');
+  if (isNaN(datos.stockMin) || datos.stockMin < 0) { errStMin.textContent = 'Stock mínimo debe ser ≥ 0.'; valido = false; }
+  else errStMin.textContent = '';
+
+  return valido;
+}
+
+/** Guarda un producto (nuevo o edición) */
+function guardarProducto(e) {
+  e.preventDefault();
+  const datos = obtenerDatosFormProducto();
+
+  if (!validarFormProducto(datos)) return;
+
+  // Ajustar estado automáticamente
+  if (datos.stock === 0) datos.estado = 'Agotado';
+  else if (datos.estado === 'Agotado' && datos.stock > 0) datos.estado = 'Disponible';
+
+  if (App.productoEditandoId) {
+    // --- Editar existente ---
+    const idx = App.productos.findIndex(p => p.id === App.productoEditandoId);
+    if (idx !== -1) {
+      App.productos[idx] = { ...App.productos[idx], ...datos };
+      mostrarToast('Medicamento actualizado correctamente.', 'success');
+    }
+  } else {
+    // --- Nuevo producto ---
+    const codigo = generarCodigo('FAR');
+    const nuevo = {
+      id: Date.now().toString(),
+      codigo,
+      fechaRegistro: new Date().toISOString(),
+      ...datos
+    };
+    App.productos.push(nuevo);
+    mostrarToast('Medicamento registrado exitosamente.', 'success');
+  }
+
+  lsSet(KEYS.PRODUCTOS, App.productos);
+  limpiarFormProducto();
+  poblarFiltroCategorias();
+}
+
+/** Carga un producto en el formulario para edición */
+function editarProducto(id) {
+  const p = App.productos.find(p => p.id === id);
+  if (!p) return;
+
+  App.productoEditandoId = id;
+
+  document.getElementById('prodCodigo').value        = p.codigo;
+  document.getElementById('prodNombre').value        = p.nombre;
+  document.getElementById('prodCategoria').value     = p.categoria;
+  document.getElementById('prodLaboratorio').value   = p.laboratorio;
+  document.getElementById('prodPresentacion').value  = p.presentacion;
+  document.getElementById('prodLote').value          = p.lote;
+  document.getElementById('prodFechaVenc').value     = p.fechaVenc;
+  document.getElementById('prodPrecioCompra').value  = p.precioCompra;
+  document.getElementById('prodPrecioVenta').value   = p.precioVenta;
+  document.getElementById('prodStock').value         = p.stock;
+  document.getElementById('prodStockMin').value      = p.stockMin;
+  document.getElementById('prodEstado').value        = p.estado;
+  document.getElementById('prodObservaciones').value = p.observaciones || '';
+
+  document.getElementById('formTitle').textContent            = '✏️ Editar Medicamento';
+  document.getElementById('btnGuardarProducto').textContent   = '💾 Actualizar Medicamento';
+  document.getElementById('btnCancelarEdicion').style.display = 'inline-flex';
+
+  mostrarSeccion('productos');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+/** Cancela la edición y resetea el formulario */
+function cancelarEdicion() {
+  App.productoEditandoId = null;
+  limpiarFormProducto();
+  document.getElementById('formTitle').textContent            = 'Nuevo Medicamento';
+  document.getElementById('btnGuardarProducto').textContent   = '💾 Guardar Medicamento';
+  document.getElementById('btnCancelarEdicion').style.display = 'none';
+}
+
+/** Limpia todos los campos del formulario */
+function limpiarFormProducto() {
+  document.getElementById('formProducto').reset();
+  document.getElementById('prodCodigo').value = '';
+  // Limpiar mensajes de error
+  document.querySelectorAll('.error-msg').forEach(el => el.textContent = '');
+}
+
+/** Elimina un producto con confirmación */
+function eliminarProducto(id) {
+  const p = App.productos.find(p => p.id === id);
+  if (!p) return;
+
+  confirmar(
+    `¿Eliminar el medicamento "<strong>${escHtml(p.nombre)}</strong>"? Esta acción no se puede deshacer.`,
+    () => {
+      App.productos = App.productos.filter(x => x.id !== id);
+      lsSet(KEYS.PRODUCTOS, App.productos);
+      renderizarTablaInventario();
+      poblarFiltroCategorias();
+      mostrarToast('Medicamento eliminado.', 'info');
+    }
+  );
+}
+
+/* =====================================================
+   MÓDULO INVENTARIO - TABLA
+   ===================================================== */
+
+/** Renderiza la tabla de inventario con filtros, orden y paginación */
+function renderizarTablaInventario() {
+  let datos = [...App.productos];
+
+  // Filtros
+  if (App.inv.busqueda) {
+    datos = datos.filter(p =>
+      p.nombre.toLowerCase().includes(App.inv.busqueda) ||
+      p.codigo.toLowerCase().includes(App.inv.busqueda) ||
+      p.laboratorio.toLowerCase().includes(App.inv.busqueda) ||
+      p.categoria.toLowerCase().includes(App.inv.busqueda)
+    );
+  }
+  if (App.inv.filtroCategoria) {
+    datos = datos.filter(p => p.categoria === App.inv.filtroCategoria);
+  }
+  if (App.inv.filtroEstado) {
+    datos = datos.filter(p => p.estado === App.inv.filtroEstado);
+  }
+
+  // Ordenamiento
+  datos.sort((a, b) => {
+    let va = a[App.inv.sortCol], vb = b[App.inv.sortCol];
+    if (typeof va === 'string') va = va.toLowerCase();
+    if (typeof vb === 'string') vb = vb.toLowerCase();
+    if (va < vb) return App.inv.sortDir === 'asc' ? -1 : 1;
+    if (va > vb) return App.inv.sortDir === 'asc' ? 1 : -1;
+    return 0;
+  });
+
+  // Actualizar íconos de orden en headers
+  document.querySelectorAll('#tablaInventario th.sortable').forEach(th => {
+    th.classList.remove('sort-asc', 'sort-desc');
+    if (th.dataset.col === App.inv.sortCol) {
+      th.classList.add(App.inv.sortDir === 'asc' ? 'sort-asc' : 'sort-desc');
+    }
+  });
+
+  // Paginación
+  const total = datos.length;
+  const paginas = Math.ceil(total / App.inv.porPagina) || 1;
+  if (App.inv.paginaActual > paginas) App.inv.paginaActual = paginas;
+
+  const inicio = (App.inv.paginaActual - 1) * App.inv.porPagina;
+  const fin    = inicio + App.inv.porPagina;
+  const pagData = datos.slice(inicio, fin);
+
+  // Renderizar filas
+  const tbody = document.getElementById('cuerpoInventario');
+  if (pagData.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="10" class="text-center text-muted" style="padding:32px">
+      No se encontraron medicamentos con los filtros actuales.
+    </td></tr>`;
+  } else {
+    tbody.innerHTML = pagData.map(p => construirFilaInventario(p)).join('');
+  }
+
+  // Info de registros
+  document.getElementById('infoRegistros').textContent =
+    `Mostrando ${Math.min(inicio + 1, total)}–${Math.min(fin, total)} de ${total} registros`;
+
+  // Paginación
+  renderizarPaginacion(paginas);
+
+  // Eventos de acciones en filas
+  tbody.querySelectorAll('.btn-edit').forEach(btn => {
+    btn.addEventListener('click', () => editarProducto(btn.dataset.id));
+  });
+  tbody.querySelectorAll('.btn-delete').forEach(btn => {
+    btn.addEventListener('click', () => eliminarProducto(btn.dataset.id));
+  });
+}
+
+/** Construye el HTML de una fila de inventario */
+function construirFilaInventario(p) {
+  const vencido   = estaVencido(p.fechaVenc);
+  const pvVencer  = !vencido && estaProximoVencer(p.fechaVenc);
+  const stockBajo = !vencido && p.stock > 0 && p.stock <= p.stockMin;
+  const agotado   = p.estado === 'Agotado' || p.stock <= 0;
+
+  let rowClass = '';
+  if (vencido || agotado) rowClass = 'row-vencido';
+  else if (pvVencer)      rowClass = 'row-pv-vencer';
+  else if (stockBajo)     rowClass = 'row-stock-bajo';
+
+  const badgeEstado = agotado
+    ? '<span class="badge badge-danger">Agotado</span>'
+    : vencido
+      ? '<span class="badge badge-danger">Vencido</span>'
+      : pvVencer
+        ? '<span class="badge badge-warning">Por vencer</span>'
+        : '<span class="badge badge-success">Disponible</span>';
+
+  return `
+    <tr class="${rowClass}">
+      <td><code>${escHtml(p.codigo)}</code></td>
+      <td><strong>${escHtml(p.nombre)}</strong></td>
+      <td>${escHtml(p.categoria)}</td>
+      <td>${escHtml(p.laboratorio)}</td>
+      <td>${escHtml(p.presentacion)}</td>
+      <td class="${stockBajo ? 'text-danger fw-bold' : ''}">${p.stock}</td>
+      <td>S/ ${parseFloat(p.precioVenta).toFixed(2)}</td>
+      <td class="${vencido ? 'text-danger fw-bold' : pvVencer ? 'text-danger' : ''}">${formatFecha(p.fechaVenc)}</td>
+      <td>${badgeEstado}</td>
+      <td>
+        <div class="action-btns">
+          <button class="btn-icon btn-icon-edit btn-edit" data-id="${p.id}" title="Editar">✏️</button>
+          <button class="btn-icon btn-icon-delete btn-delete" data-id="${p.id}" title="Eliminar">🗑</button>
+        </div>
+      </td>
+    </tr>
+  `;
+}
+
+/** Renderiza los botones de paginación */
+function renderizarPaginacion(totalPaginas) {
+  const contenedor = document.getElementById('paginacionBtns');
+  const actual     = App.inv.paginaActual;
+  let html = '';
+
+  // Botón anterior
+  html += `<button class="page-btn" ${actual === 1 ? 'disabled' : ''} data-pg="${actual - 1}">‹</button>`;
+
+  // Páginas
+  const rango = 2;
+  for (let i = 1; i <= totalPaginas; i++) {
+    if (
+      i === 1 || i === totalPaginas ||
+      (i >= actual - rango && i <= actual + rango)
+    ) {
+      html += `<button class="page-btn ${i === actual ? 'active' : ''}" data-pg="${i}">${i}</button>`;
+    } else if (i === actual - rango - 1 || i === actual + rango + 1) {
+      html += `<button class="page-btn" disabled>…</button>`;
+    }
+  }
+
+  // Botón siguiente
+  html += `<button class="page-btn" ${actual === totalPaginas ? 'disabled' : ''} data-pg="${actual + 1}">›</button>`;
+
+  contenedor.innerHTML = html;
+
+  contenedor.querySelectorAll('.page-btn:not(:disabled)').forEach(btn => {
+    btn.addEventListener('click', () => {
+      App.inv.paginaActual = parseInt(btn.dataset.pg);
+      renderizarTablaInventario();
+    });
+  });
+}
+
+/** Pobla el filtro de categorías con las existentes en los productos */
+function poblarFiltroCategorias() {
+  const categorias = [...new Set(App.productos.map(p => p.categoria))].sort();
+  const select = document.getElementById('filtroCategoria');
+  const valorActual = select.value;
+  select.innerHTML = '<option value="">Todas las categorías</option>' +
+    categorias.map(c => `<option value="${escHtml(c)}" ${c === valorActual ? 'selected' : ''}>${escHtml(c)}</option>`).join('');
+}
+
+/* =====================================================
+   MÓDULO DE VENTAS
+   ===================================================== */
+
+/** Renderiza las tarjetas de productos disponibles para vender */
+function renderizarProductosVenta(filtro = '') {
+  const container = document.getElementById('productosVentaList');
+  const disponibles = App.productos.filter(p =>
+    p.estado !== 'Agotado' &&
+    p.stock > 0 &&
+    !estaVencido(p.fechaVenc)
+  );
+
+  const filtrados = filtro
+    ? disponibles.filter(p =>
+        p.nombre.toLowerCase().includes(filtro) ||
+        p.categoria.toLowerCase().includes(filtro) ||
+        p.laboratorio.toLowerCase().includes(filtro)
+      )
+    : disponibles;
+
+  if (filtrados.length === 0) {
+    container.innerHTML = `<div class="text-center text-muted" style="grid-column:1/-1;padding:24px">
+      ${filtro ? 'No se encontraron productos.' : 'No hay productos disponibles para venta.'}
+    </div>`;
+    return;
+  }
+
+  container.innerHTML = filtrados.map(p => `
+    <div class="prod-venta-card" data-id="${p.id}">
+      <div class="pvc-nombre">${escHtml(p.nombre)}</div>
+      <div class="pvc-detalle">${escHtml(p.presentacion)} · ${escHtml(p.laboratorio)}</div>
+      <div class="pvc-precio">S/ ${parseFloat(p.precioVenta).toFixed(2)}</div>
+      <div class="pvc-stock">Stock: ${p.stock}</div>
+    </div>
+  `).join('');
+
+  container.querySelectorAll('.prod-venta-card').forEach(card => {
+    card.addEventListener('click', () => agregarAlCarrito(card.dataset.id));
+  });
+}
+
+/** Agrega un producto al carrito */
+function agregarAlCarrito(id) {
+  const prod = App.productos.find(p => p.id === id);
+  if (!prod || prod.stock <= 0) return;
+
+  const itemExistente = App.carrito.find(i => i.id === id);
+  if (itemExistente) {
+    if (itemExistente.cantidad >= prod.stock) {
+      mostrarToast(`Solo hay ${prod.stock} unidades disponibles.`, 'warning');
+      return;
+    }
+    itemExistente.cantidad++;
+  } else {
+    App.carrito.push({
+      id: prod.id,
+      nombre: prod.nombre,
+      precioVenta: parseFloat(prod.precioVenta),
+      cantidad: 1
+    });
+  }
+
+  renderizarCarrito();
+}
+
+/** Renderiza el contenido del carrito */
+function renderizarCarrito() {
+  const container = document.getElementById('carritoItems');
+  const totalesBox = document.getElementById('totalesBox');
+  const carritoVacio = document.getElementById('carritoVacio');
+
+  if (App.carrito.length === 0) {
+    carritoVacio.style.display = 'flex';
+    totalesBox.style.display   = 'none';
+    container.innerHTML = '';
+    container.appendChild(carritoVacio);
+    return;
+  }
+
+  carritoVacio.style.display = 'none';
+  totalesBox.style.display   = 'block';
+
+  container.innerHTML = App.carrito.map((item, idx) => `
+    <div class="carrito-item">
+      <div class="ci-info">
+        <div class="ci-nombre">${escHtml(item.nombre)}</div>
+        <div class="ci-precio">S/ ${item.precioVenta.toFixed(2)} c/u</div>
+      </div>
+      <div class="ci-qty">
+        <button class="ci-qty-btn btn-dec" data-idx="${idx}">−</button>
+        <span class="ci-qty-val">${item.cantidad}</span>
+        <button class="ci-qty-btn btn-inc" data-idx="${idx}">+</button>
+      </div>
+      <div class="ci-subtotal">S/ ${(item.precioVenta * item.cantidad).toFixed(2)}</div>
+      <button class="ci-remove btn-remove" data-idx="${idx}" title="Quitar">✕</button>
+    </div>
+  `).join('');
+
+  // Eventos carrito
+  container.querySelectorAll('.btn-dec').forEach(btn => {
+    btn.addEventListener('click', () => cambiarCantidadCarrito(parseInt(btn.dataset.idx), -1));
+  });
+  container.querySelectorAll('.btn-inc').forEach(btn => {
+    btn.addEventListener('click', () => cambiarCantidadCarrito(parseInt(btn.dataset.idx), +1));
+  });
+  container.querySelectorAll('.btn-remove').forEach(btn => {
+    btn.addEventListener('click', () => quitarDelCarrito(parseInt(btn.dataset.idx)));
+  });
+
+  actualizarTotalesCarrito();
+}
+
+/** Cambia la cantidad de un item en el carrito */
+function cambiarCantidadCarrito(idx, delta) {
+  const item = App.carrito[idx];
+  const prod = App.productos.find(p => p.id === item.id);
+  const maxStock = prod ? prod.stock : 9999;
+
+  const nuevaCantidad = item.cantidad + delta;
+  if (nuevaCantidad <= 0) {
+    quitarDelCarrito(idx);
+  } else if (nuevaCantidad > maxStock) {
+    mostrarToast(`Stock máximo disponible: ${maxStock} unidades.`, 'warning');
+  } else {
+    App.carrito[idx].cantidad = nuevaCantidad;
+    renderizarCarrito();
+  }
+}
+
+/** Quita un item del carrito */
+function quitarDelCarrito(idx) {
+  App.carrito.splice(idx, 1);
+  renderizarCarrito();
+}
+
+/** Limpia todo el carrito */
+function limpiarCarrito() {
+  App.carrito = [];
+  renderizarCarrito();
+}
+
+/** Actualiza los totales mostrados del carrito */
+function actualizarTotalesCarrito() {
+  const subtotal = App.carrito.reduce((s, i) => s + i.precioVenta * i.cantidad, 0);
+  const igv      = subtotal * IGV;
+  const total    = subtotal + igv;
+
+  document.getElementById('totalSubtotal').textContent = `S/ ${subtotal.toFixed(2)}`;
+  document.getElementById('totalIGV').textContent      = `S/ ${igv.toFixed(2)}`;
+  document.getElementById('totalFinal').textContent    = `S/ ${total.toFixed(2)}`;
+}
+
+/** Finaliza y registra la venta */
+function finalizarVenta() {
+  if (App.carrito.length === 0) {
+    mostrarToast('El carrito está vacío.', 'warning');
+    return;
+  }
+
+  const cliente     = document.getElementById('ventaCliente').value.trim() || 'Cliente General';
+  const comprobante = document.getElementById('ventaComprobante').value;
+  const subtotal    = App.carrito.reduce((s, i) => s + i.precioVenta * i.cantidad, 0);
+  const igv         = subtotal * IGV;
+  const total       = subtotal + igv;
+
+  const venta = {
+    id:          Date.now().toString(),
+    numero:      generarNumeroVenta(),
+    fecha:       new Date().toISOString(),
+    cliente,
+    comprobante,
+    items:       [...App.carrito],
+    subtotal,
+    igv,
+    total
+  };
+
+  // Descontar stock
+  App.carrito.forEach(item => {
+    const idx = App.productos.findIndex(p => p.id === item.id);
+    if (idx !== -1) {
+      App.productos[idx].stock -= item.cantidad;
+      if (App.productos[idx].stock <= 0) {
+        App.productos[idx].stock  = 0;
+        App.productos[idx].estado = 'Agotado';
+      }
+    }
+  });
+
+  App.ventas.push(venta);
+  lsSet(KEYS.VENTAS,    App.ventas);
+  lsSet(KEYS.PRODUCTOS, App.productos);
+
+  mostrarComprobante(venta);
+  limpiarCarrito();
+  document.getElementById('ventaCliente').value = '';
+  renderizarHistorialVentas();
+  renderizarProductosVenta();
+  mostrarToast('¡Venta registrada correctamente!', 'success');
+}
+
+/** Genera el número correlativo de venta */
+function generarNumeroVenta() {
+  const num = App.ventas.length + 1;
+  return `V-${String(num).padStart(6, '0')}`;
+}
+
+/** Muestra el modal del comprobante */
+function mostrarComprobante(venta) {
+  const html = construirHTMLComprobante(venta);
+  document.getElementById('comprobanteContenido').innerHTML = html;
+  abrirModal('modalComprobante');
+}
+
+/** Construye el HTML del comprobante */
+function construirHTMLComprobante(venta) {
+  const fecha = new Date(venta.fecha);
+  const fechaStr = fecha.toLocaleDateString('es-PE', { day:'2-digit', month:'2-digit', year:'numeric' });
+  const horaStr  = fecha.toLocaleTimeString('es-PE', { hour:'2-digit', minute:'2-digit' });
+
+  const items = venta.items.map(i => `
+    <div class="comprobante-item">
+      <span>${escHtml(i.nombre)} x${i.cantidad}</span>
+      <span>S/ ${(i.precioVenta * i.cantidad).toFixed(2)}</span>
+    </div>
+  `).join('');
+
+  return `
+    <div class="comprobante">
+      <div class="comprobante-header">
+        <div style="font-size:2rem">💊</div>
+        <h2>FARMACIA AL CIELO</h2>
+        <p>Botica y Farmacia</p>
+        <p style="margin-top:4px">${escHtml(venta.comprobante)} N° ${escHtml(venta.numero)}</p>
+      </div>
+      <div class="comprobante-linea"></div>
+      <div class="comprobante-item"><span>Fecha:</span><span>${fechaStr}</span></div>
+      <div class="comprobante-item"><span>Hora:</span><span>${horaStr}</span></div>
+      <div class="comprobante-item"><span>Cliente:</span><span>${escHtml(venta.cliente)}</span></div>
+      <div class="comprobante-linea"></div>
+      <div style="font-weight:700;margin-bottom:4px">DETALLE:</div>
+      ${items}
+      <div class="comprobante-linea"></div>
+      <div class="comprobante-totales">
+        <div class="comprobante-item"><span>Subtotal:</span><span>S/ ${venta.subtotal.toFixed(2)}</span></div>
+        <div class="comprobante-item"><span>IGV (18%):</span><span>S/ ${venta.igv.toFixed(2)}</span></div>
+        <div class="comprobante-item" style="font-size:1.05rem">
+          <span>TOTAL:</span><span>S/ ${venta.total.toFixed(2)}</span>
+        </div>
+      </div>
+      <div class="comprobante-linea"></div>
+      <div class="comprobante-footer">
+        <p>¡Gracias por su compra!</p>
+        <p>Farmacia Al Cielo · Tu salud es nuestra prioridad</p>
+      </div>
+    </div>
+  `;
+}
+
+/** Renderiza el historial de ventas */
+function renderizarHistorialVentas(ventas = null) {
+  const datos = ventas !== null ? ventas : App.ventas;
+  const tbody = document.getElementById('cuerpoVentas');
+
+  if (datos.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="9" class="text-center text-muted" style="padding:24px">
+      No hay ventas registradas.
+    </td></tr>`;
+    return;
+  }
+
+  // Mostrar más recientes primero
+  const ordenado = [...datos].reverse();
+
+  tbody.innerHTML = ordenado.map(v => {
+    const fecha = new Date(v.fecha);
+    const fechaStr = fecha.toLocaleDateString('es-PE');
+    const horaStr  = fecha.toLocaleTimeString('es-PE', { hour:'2-digit', minute:'2-digit' });
+    return `
+      <tr>
+        <td><code>${escHtml(v.numero)}</code></td>
+        <td>${fechaStr} ${horaStr}</td>
+        <td>${escHtml(v.cliente)}</td>
+        <td>${escHtml(v.comprobante)}</td>
+        <td>${v.items.length} ítem(s)</td>
+        <td>S/ ${v.subtotal.toFixed(2)}</td>
+        <td>S/ ${v.igv.toFixed(2)}</td>
+        <td><strong>S/ ${v.total.toFixed(2)}</strong></td>
+        <td>
+          <button class="btn-icon btn-icon-edit btn-ver-venta" data-id="${v.id}" title="Ver detalle">👁</button>
+        </td>
+      </tr>
+    `;
+  }).join('');
+
+  tbody.querySelectorAll('.btn-ver-venta').forEach(btn => {
+    btn.addEventListener('click', () => verDetalleVenta(btn.dataset.id));
+  });
+}
+
+/** Filtra el historial de ventas por fecha */
+function filtrarHistorialVentas() {
+  const fecha = document.getElementById('filtroFechaVenta').value;
+  if (!fecha) {
+    renderizarHistorialVentas();
+    return;
+  }
+  const filtradas = App.ventas.filter(v => v.fecha.startsWith(fecha));
+  renderizarHistorialVentas(filtradas);
+}
+
+/** Muestra el detalle de una venta en modal */
+function verDetalleVenta(id) {
+  const venta = App.ventas.find(v => v.id === id);
+  if (!venta) return;
+
+  const fecha = new Date(venta.fecha);
+  const fechaStr = fecha.toLocaleDateString('es-PE', { day:'2-digit', month:'long', year:'numeric' });
+  const horaStr  = fecha.toLocaleTimeString('es-PE', { hour:'2-digit', minute:'2-digit', second:'2-digit' });
+
+  const html = `
+    <div style="margin-bottom:12px">
+      <p><strong>Número:</strong> ${escHtml(venta.numero)}</p>
+      <p><strong>Fecha:</strong> ${fechaStr} — ${horaStr}</p>
+      <p><strong>Cliente:</strong> ${escHtml(venta.cliente)}</p>
+      <p><strong>Comprobante:</strong> ${escHtml(venta.comprobante)}</p>
+    </div>
+    <table class="data-table">
+      <thead>
+        <tr><th>Producto</th><th>Precio Unit.</th><th>Cantidad</th><th>Subtotal</th></tr>
+      </thead>
+      <tbody>
+        ${venta.items.map(i => `
+          <tr>
+            <td>${escHtml(i.nombre)}</td>
+            <td>S/ ${i.precioVenta.toFixed(2)}</td>
+            <td>${i.cantidad}</td>
+            <td>S/ ${(i.precioVenta * i.cantidad).toFixed(2)}</td>
+          </tr>
+        `).join('')}
+      </tbody>
+      <tfoot>
+        <tr><td colspan="3" class="text-right"><strong>Subtotal:</strong></td><td>S/ ${venta.subtotal.toFixed(2)}</td></tr>
+        <tr><td colspan="3" class="text-right"><strong>IGV (18%):</strong></td><td>S/ ${venta.igv.toFixed(2)}</td></tr>
+        <tr><td colspan="3" class="text-right"><strong>TOTAL:</strong></td><td><strong>S/ ${venta.total.toFixed(2)}</strong></td></tr>
+      </tfoot>
+    </table>
+  `;
+
+  document.getElementById('detalleVentaContenido').innerHTML = html;
+  abrirModal('modalDetalleVenta');
+}
+
+/* =====================================================
+   MÓDULO REPORTES
+   ===================================================== */
+
+function generarReporte(tipo) {
+  let titulo = '';
+  let html   = '';
+
+  const fechaGen = new Date().toLocaleDateString('es-PE', { day:'2-digit', month:'long', year:'numeric' });
+
+  switch (tipo) {
+
+    case 'inventario': {
+      titulo = 'Reporte de Inventario';
+      const prods = App.productos;
+      html = `
+        <div class="reporte-header">
+          <h2>📋 Reporte de Inventario</h2>
+          <p>Generado: ${fechaGen} · Total de productos: ${prods.length}</p>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>Código</th><th>Nombre</th><th>Categoría</th>
+              <th>Laboratorio</th><th>Presentación</th><th>Lote</th>
+              <th>F. Vencimiento</th><th>P. Compra</th>
+              <th>P. Venta</th><th>Stock</th><th>Estado</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${prods.length === 0
+              ? '<tr><td colspan="11" class="text-center">Sin datos</td></tr>'
+              : prods.map(p => `
+                <tr>
+                  <td>${escHtml(p.codigo)}</td>
+                  <td>${escHtml(p.nombre)}</td>
+                  <td>${escHtml(p.categoria)}</td>
+                  <td>${escHtml(p.laboratorio)}</td>
+                  <td>${escHtml(p.presentacion)}</td>
+                  <td>${escHtml(p.lote)}</td>
+                  <td>${formatFecha(p.fechaVenc)}</td>
+                  <td>S/ ${parseFloat(p.precioCompra).toFixed(2)}</td>
+                  <td>S/ ${parseFloat(p.precioVenta).toFixed(2)}</td>
+                  <td>${p.stock}</td>
+                  <td>${escHtml(p.estado)}</td>
+                </tr>
+              `).join('')
+            }
+          </tbody>
+        </table>
+      `;
+      break;
+    }
+
+    case 'ventas': {
+      titulo = 'Reporte de Ventas';
+      const vs = App.ventas;
+      const totalGeneral = vs.reduce((s, v) => s + v.total, 0);
+      html = `
+        <div class="reporte-header">
+          <h2>💵 Reporte de Ventas</h2>
+          <p>Generado: ${fechaGen} · Total ventas: ${vs.length} · Ingresos totales: S/ ${totalGeneral.toFixed(2)}</p>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>N° Venta</th><th>Fecha</th><th>Cliente</th>
+              <th>Comprobante</th><th>Ítems</th>
+              <th>Subtotal</th><th>IGV</th><th>Total</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${vs.length === 0
+              ? '<tr><td colspan="8" class="text-center">Sin datos</td></tr>'
+              : vs.map(v => {
+                  const f = new Date(v.fecha);
+                  return `
+                    <tr>
+                      <td>${escHtml(v.numero)}</td>
+                      <td>${f.toLocaleDateString('es-PE')} ${f.toLocaleTimeString('es-PE', {hour:'2-digit',minute:'2-digit'})}</td>
+                      <td>${escHtml(v.cliente)}</td>
+                      <td>${escHtml(v.comprobante)}</td>
+                      <td>${v.items.length}</td>
+                      <td>S/ ${v.subtotal.toFixed(2)}</td>
+                      <td>S/ ${v.igv.toFixed(2)}</td>
+                      <td><strong>S/ ${v.total.toFixed(2)}</strong></td>
+                    </tr>
+                  `;
+                }).join('')
+            }
+          </tbody>
+          ${vs.length > 0 ? `
+          <tfoot>
+            <tr>
+              <td colspan="5"><strong>TOTALES</strong></td>
+              <td><strong>S/ ${vs.reduce((s,v)=>s+v.subtotal,0).toFixed(2)}</strong></td>
+              <td><strong>S/ ${vs.reduce((s,v)=>s+v.igv,0).toFixed(2)}</strong></td>
+              <td><strong>S/ ${totalGeneral.toFixed(2)}</strong></td>
+            </tr>
+          </tfoot>` : ''}
+        </table>
+      `;
+      break;
+    }
+
+    case 'porVencer': {
+      titulo = 'Reporte: Próximos a Vencer';
+      const pvProds = App.productos.filter(p => estaProximoVencer(p.fechaVenc) || estaVencido(p.fechaVenc));
+      html = `
+        <div class="reporte-header">
+          <h2>📅 Productos Próximos a Vencer / Vencidos</h2>
+          <p>Generado: ${fechaGen} · Alerta: ${DIAS_ALERTA_VENCER} días · Productos afectados: ${pvProds.length}</p>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>Código</th><th>Nombre</th><th>Categoría</th>
+              <th>Laboratorio</th><th>Lote</th>
+              <th>F. Vencimiento</th><th>Días Restantes</th><th>Stock</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${pvProds.length === 0
+              ? '<tr><td colspan="8" class="text-center">Sin datos</td></tr>'
+              : pvProds.map(p => {
+                  const dias = diasHastaVencer(p.fechaVenc);
+                  return `
+                    <tr>
+                      <td>${escHtml(p.codigo)}</td>
+                      <td>${escHtml(p.nombre)}</td>
+                      <td>${escHtml(p.categoria)}</td>
+                      <td>${escHtml(p.laboratorio)}</td>
+                      <td>${escHtml(p.lote)}</td>
+                      <td>${formatFecha(p.fechaVenc)}</td>
+                      <td style="color:${dias < 0 ? 'var(--danger)' : 'var(--warning)'}">
+                        ${dias < 0 ? `Vencido (${Math.abs(dias)} días)` : `${dias} días`}
+                      </td>
+                      <td>${p.stock}</td>
+                    </tr>
+                  `;
+                }).join('')
+            }
+          </tbody>
+        </table>
+      `;
+      break;
+    }
+
+    case 'stockBajo': {
+      titulo = 'Reporte: Stock Bajo';
+      const sbProds = App.productos.filter(p => p.stock <= p.stockMin);
+      html = `
+        <div class="reporte-header">
+          <h2>📉 Reporte de Stock Bajo</h2>
+          <p>Generado: ${fechaGen} · Productos con stock bajo: ${sbProds.length}</p>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>Código</th><th>Nombre</th><th>Categoría</th>
+              <th>Laboratorio</th><th>Stock Actual</th>
+              <th>Stock Mínimo</th><th>Estado</th><th>P. Compra</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${sbProds.length === 0
+              ? '<tr><td colspan="8" class="text-center">Sin datos</td></tr>'
+              : sbProds.map(p => `
+                <tr>
+                  <td>${escHtml(p.codigo)}</td>
+                  <td>${escHtml(p.nombre)}</td>
+                  <td>${escHtml(p.categoria)}</td>
+                  <td>${escHtml(p.laboratorio)}</td>
+                  <td style="color:${p.stock === 0 ? 'var(--danger)' : 'var(--warning)'}; font-weight:700">${p.stock}</td>
+                  <td>${p.stockMin}</td>
+                  <td>${escHtml(p.estado)}</td>
+                  <td>S/ ${parseFloat(p.precioCompra).toFixed(2)}</td>
+                </tr>
+              `).join('')
+            }
+          </tbody>
+        </table>
+      `;
+      break;
+    }
+  }
+
+  document.getElementById('reporteTitulo').textContent  = titulo;
+  document.getElementById('reporteContenido').innerHTML = html;
+  document.getElementById('reportePreview').style.display = 'block';
+  document.getElementById('reportePreview').scrollIntoView({ behavior: 'smooth' });
+}
+
+/* =====================================================
+   MODALES
+   ===================================================== */
+
+function abrirModal(id) {
+  const modal = document.getElementById(id);
+  modal.style.display = '';          // quitar cualquier inline display
+  modal.classList.add('modal-visible');
+  document.body.style.overflow = 'hidden';
+}
+
+function cerrarModal(id) {
+  const modal = document.getElementById(id);
+  modal.classList.remove('modal-visible');
+  document.body.style.overflow = '';
+}
+
+/** Muestra el modal de confirmación y ejecuta el callback si el usuario acepta */
+function confirmar(mensaje, onConfirmar) {
+  document.getElementById('confirmMsg').innerHTML = mensaje;
+  abrirModal('modalConfirm');
+
+  // Remover listeners previos clonando los botones
+  const btnOk  = document.getElementById('confirmOk');
+  const btnCan = document.getElementById('confirmCancel');
+
+  const newOk  = btnOk.cloneNode(true);
+  const newCan = btnCan.cloneNode(true);
+  btnOk.parentNode.replaceChild(newOk, btnOk);
+  btnCan.parentNode.replaceChild(newCan, btnCan);
+
+  newOk.addEventListener('click', () => {
+    cerrarModal('modalConfirm');
+    onConfirmar();
+  });
+  newCan.addEventListener('click', () => cerrarModal('modalConfirm'));
+}
+
+/* =====================================================
+   TOAST NOTIFICACIONES
+   ===================================================== */
+
+/**
+ * Muestra una notificación toast
+ * @param {string} mensaje  - Texto del mensaje
+ * @param {'success'|'error'|'warning'|'info'} tipo
+ */
+function mostrarToast(mensaje, tipo = 'info') {
+  const iconos = { success: '✅', error: '❌', warning: '⚠️', info: 'ℹ️' };
+  const container = document.getElementById('toastContainer');
+
+  const toast = document.createElement('div');
+  toast.className = `toast toast-${tipo}`;
+  toast.innerHTML = `<span>${iconos[tipo] || 'ℹ️'}</span> ${escHtml(mensaje)}`;
+
+  container.appendChild(toast);
+
+  // Eliminar después de 3 segundos
+  setTimeout(() => {
+    toast.remove();
+  }, 3100);
+}
+
+/* =====================================================
+   UTILIDADES DE FECHAS
+   ===================================================== */
+
+/** Retorna true si el producto está vencido */
+function estaVencido(fechaVenc) {
+  if (!fechaVenc) return false;
+  const hoy = new Date();
+  hoy.setHours(0, 0, 0, 0);
+  return new Date(fechaVenc + 'T00:00:00') < hoy;
+}
+
+/** Retorna true si el producto vence en los próximos DIAS_ALERTA_VENCER días */
+function estaProximoVencer(fechaVenc) {
+  if (!fechaVenc) return false;
+  const hoy = new Date();
+  hoy.setHours(0, 0, 0, 0);
+  const limite = new Date(hoy);
+  limite.setDate(limite.getDate() + DIAS_ALERTA_VENCER);
+  const fv = new Date(fechaVenc + 'T00:00:00');
+  return fv >= hoy && fv <= limite;
+}
+
+/** Calcula los días hasta vencer (negativo = ya venció) */
+function diasHastaVencer(fechaVenc) {
+  if (!fechaVenc) return 9999;
+  const hoy = new Date();
+  hoy.setHours(0, 0, 0, 0);
+  const fv = new Date(fechaVenc + 'T00:00:00');
+  return Math.round((fv - hoy) / (1000 * 60 * 60 * 24));
+}
+
+/** Formatea una fecha ISO a DD/MM/AAAA */
+function formatFecha(fecha) {
+  if (!fecha) return '—';
+  const [y, m, d] = fecha.split('-');
+  return `${d}/${m}/${y}`;
+}
+
+/* =====================================================
+   UTILIDAD: ESCAPAR HTML (previene XSS)
+   ===================================================== */
+function escHtml(str) {
+  if (str === undefined || str === null) return '';
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+/* =====================================================
+   DATOS DE DEMOSTRACIÓN
+   Se cargan dentro de iniciarSistema() después del login
+   ===================================================== */
+
+function cargarDatosDemo() {
+  if (App.productos.length > 0) return; // Ya hay datos, no sobreescribir
+
+  const demo = [
+    {
+      id: 'demo1', codigo: 'FAR-0001',
+      nombre: 'Paracetamol 500mg', categoria: 'Analgésicos',
+      laboratorio: 'Genfarma', presentacion: 'Tabletas',
+      lote: 'LOT-2024-001', fechaVenc: '2026-12-31',
+      precioCompra: 0.20, precioVenta: 0.50,
+      stock: 200, stockMin: 20,
+      estado: 'Disponible', observaciones: 'Analgésico y antipirético de uso común.',
+      fechaRegistro: new Date().toISOString()
+    },
+    {
+      id: 'demo2', codigo: 'FAR-0002',
+      nombre: 'Ibuprofeno 400mg', categoria: 'Antiinflamatorios',
+      laboratorio: 'Bayer', presentacion: 'Tabletas',
+      lote: 'LOT-2024-002', fechaVenc: '2025-08-15',
+      precioCompra: 0.35, precioVenta: 0.80,
+      stock: 8, stockMin: 15,
+      estado: 'Disponible', observaciones: 'Antiinflamatorio AINE.',
+      fechaRegistro: new Date().toISOString()
+    },
+    {
+      id: 'demo3', codigo: 'FAR-0003',
+      nombre: 'Amoxicilina 500mg', categoria: 'Antibióticos',
+      laboratorio: 'GlaxoSmithKline', presentacion: 'Cápsulas',
+      lote: 'LOT-2024-003', fechaVenc: '2027-03-20',
+      precioCompra: 0.60, precioVenta: 1.20,
+      stock: 150, stockMin: 30,
+      estado: 'Disponible', observaciones: 'Antibiótico de amplio espectro.',
+      fechaRegistro: new Date().toISOString()
+    },
+    {
+      id: 'demo4', codigo: 'FAR-0004',
+      nombre: 'Loratadina 10mg', categoria: 'Antihistamínicos',
+      laboratorio: 'Schering', presentacion: 'Tabletas',
+      lote: 'LOT-2024-004', fechaVenc: '2026-06-10',
+      precioCompra: 0.25, precioVenta: 0.60,
+      stock: 0, stockMin: 10,
+      estado: 'Agotado', observaciones: 'Antihistamínico de segunda generación.',
+      fechaRegistro: new Date().toISOString()
+    },
+    {
+      id: 'demo5', codigo: 'FAR-0005',
+      nombre: 'Omeprazol 20mg', categoria: 'Antiácidos',
+      laboratorio: 'AstraZeneca', presentacion: 'Cápsulas',
+      lote: 'LOT-2023-010', fechaVenc: '2025-07-01',
+      precioCompra: 0.45, precioVenta: 0.90,
+      stock: 45, stockMin: 20,
+      estado: 'Disponible', observaciones: 'Inhibidor de la bomba de protones.',
+      fechaRegistro: new Date().toISOString()
+    },
+    {
+      id: 'demo6', codigo: 'FAR-0006',
+      nombre: 'Vitamina C 1000mg', categoria: 'Vitaminas y Suplementos',
+      laboratorio: 'Nutremax', presentacion: 'Tabletas',
+      lote: 'LOT-2024-006', fechaVenc: '2027-01-15',
+      precioCompra: 0.30, precioVenta: 0.70,
+      stock: 300, stockMin: 50,
+      estado: 'Disponible', observaciones: 'Suplemento vitamínico.',
+      fechaRegistro: new Date().toISOString()
+    },
+    {
+      id: 'demo7', codigo: 'FAR-0007',
+      nombre: 'Metformina 850mg', categoria: 'Antidiabéticos',
+      laboratorio: 'Merck', presentacion: 'Tabletas',
+      lote: 'LOT-2024-007', fechaVenc: '2026-09-30',
+      precioCompra: 0.55, precioVenta: 1.10,
+      stock: 3, stockMin: 25,
+      estado: 'Disponible', observaciones: 'Antidiabético oral de primera línea.',
+      fechaRegistro: new Date().toISOString()
+    },
+    {
+      id: 'demo8', codigo: 'FAR-0008',
+      nombre: 'Clotrimazol Crema 1%', categoria: 'Dermatológicos',
+      laboratorio: 'Bayer', presentacion: 'Crema',
+      lote: 'LOT-2024-008', fechaVenc: '2026-11-20',
+      precioCompra: 3.50, precioVenta: 7.00,
+      stock: 25, stockMin: 5,
+      estado: 'Disponible', observaciones: 'Antifúngico tópico.',
+      fechaRegistro: new Date().toISOString()
+    }
+  ];
+
+  App.productos = demo;
+  lsSet(KEYS.PRODUCTOS, App.productos);
+  localStorage.setItem(KEYS.COUNTER, '8');
+}
+
+</script>
+</body>
+</html>
